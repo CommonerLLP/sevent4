@@ -693,6 +693,12 @@
       return false;
     }
 
+    function translate(key, fallback){
+      const code = window.ATLAS_I18N ? window.ATLAS_I18N.getLang() : 'en';
+      const locales = window.WHY_TRANSIT_LOCALES || {};
+      return locales[code]?.[key] ?? locales.en?.[key] ?? fallback;
+    }
+
     (function initMap(){
       const G = window.WHY_TRANSIT_MAP;
       const svg = document.getElementById('sabarmati-map');
@@ -807,12 +813,6 @@
         if(mode === 'heat') return '0.8';
         if(mode === 'daa') return w.daa ? '0.84' : '0.22';
         return w.gained ? '0.88' : (w.m32 ? '0.28' : '0.56');
-      }
-
-      function labelText(key, fallback){
-        const code = window.ATLAS_I18N ? window.ATLAS_I18N.getLang() : 'en';
-        const d = (window.WHY_TRANSIT_LOCALES || {})[code] || (window.WHY_TRANSIT_LOCALES || {}).en || {};
-        return d[key] || fallback;
       }
 
       function esc(s){
@@ -990,11 +990,11 @@
         // 8. Localized West / East callout labels
         const lg = el('g', { 'pointer-events': 'none' });
         const wLbl = el('text', { x: 24, y: 42, class: 'maptag west' });
-        wLbl.textContent = labelText('viz.west_tag', 'WEST · GREENFIELD TP');
+        wLbl.textContent = translate('viz.west_tag', 'WEST · GREENFIELD TP');
         lg.appendChild(wLbl);
 
         const eLbl = el('text', { x: 736, y: 42, class: 'maptag east', 'text-anchor': 'end' });
-        eLbl.textContent = labelText('viz.east_tag', 'EAST · 90.4% INDUSTRY');
+        eLbl.textContent = translate('viz.east_tag', 'EAST · 90.4% INDUSTRY');
         lg.appendChild(eLbl);
 
         // 5 km scale bar + North arrow (bottom left)
@@ -1051,11 +1051,6 @@
 
       const NS = 'http://www.w3.org/2000/svg';
 
-      function tr(k, fb){
-        const code = window.ATLAS_I18N ? window.ATLAS_I18N.getLang() : 'en';
-        const d = (window.WHY_TRANSIT_LOCALES || {})[code] || (window.WHY_TRANSIT_LOCALES || {}).en || {};
-        return d[k] || fb;
-      }
       function esc(s){
         return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
       }
@@ -1167,7 +1162,7 @@
           link.classList.toggle('is-dim', !active);
         });
         const v = document.getElementById('pwr-verdict');
-        if(v) v.textContent = tr(cfg.key, cfg.fb);
+        if(v) v.textContent = translate(cfg.key, cfg.fb);
       }
       document.querySelectorAll('[data-pwr]').forEach(btn=>{
         btn.addEventListener('click', ()=>{ curPwr = btn.getAttribute('data-pwr'); renderPwr(); });
@@ -1282,14 +1277,14 @@
         if(wb) wb.innerHTML = renderWestSvg(curTp);
         if(eb) eb.innerHTML = renderEastSvg(curTp);
         if(curTp === 1){
-          if(wt) wt.textContent = tr('tp.w1', 'Open agricultural plots outside AMC under AUDA growth rings.');
-          if(et) et.textContent = tr('tp.e1', 'Already built-out factory wards holding 90.4% of AMC industrial land (28.95 of 32.01 km²).');
+          if(wt) wt.textContent = translate('tp.w1', 'Open agricultural plots outside AMC under AUDA growth rings.');
+          if(et) et.textContent = translate('tp.e1', 'Already built-out factory wards holding 90.4% of AMC industrial land (28.95 of 32.01 km²).');
         } else if(curTp === 2){
-          if(wt) wt.textContent = tr('tp.w2', 'GTPUDA 1976 lets AUDA deduct up to 40% for roads, civic plots, and a saleable land bank.');
-          if(et) et.textContent = tr('tp.e2', 'No open farmland remains to pool — zero greenfield land-bank windfall.');
+          if(wt) wt.textContent = translate('tp.w2', 'GTPUDA 1976 lets AUDA deduct up to 40% for roads, civic plots, and a saleable land bank.');
+          if(et) et.textContent = translate('tp.e2', 'No open farmland remains to pool — zero greenfield land-bank windfall.');
         } else {
-          if(wt) wt.textContent = tr('tp.w3', 'Phase 3A and 3B Metro corridors bend west through AUDA TP land.');
-          if(et) et.textContent = tr('tp.e3', 'In this scenario, the Metro lines miss 11 of 30 eastern wards. The AMTS feed records 31% fewer scheduled stop events in the median eastern ward.');
+          if(wt) wt.textContent = translate('tp.w3', 'Phase 3A and 3B Metro corridors bend west through AUDA TP land.');
+          if(et) et.textContent = translate('tp.e3', 'In this scenario, the Metro lines miss 11 of 30 eastern wards. The AMTS feed records 31% fewer scheduled stop events in the median eastern ward.');
         }
       }
 
@@ -1355,8 +1350,8 @@
       document.querySelectorAll('[data-copy-q]').forEach(btn=>{
         btn.addEventListener('click', ()=>{
           const q = btn.getAttribute('data-copy-q');
-          const title = tr('s4.' + q + '_t', '');
-          const body = tr('s4.' + q + '_b', '');
+          const title = translate('s4.' + q + '_t', '');
+          const body = translate('s4.' + q + '_b', '');
           const payload = (title + '\n\n' + body).trim();
           copyText(payload, btn);
         });
