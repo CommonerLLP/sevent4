@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="application-name" content="Part IXA: The Municipalities">
+<title data-i18n="meta.title">Who gets the Metro in 2032? — The Unelected City</title>
+<link rel="icon" type="image/png" href="../../assets/ixa-mark.png">
+<link rel="manifest" href="../../site.webmanifest">
+<meta name="theme-color" content="#0a0c10" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f1ea" media="(prefers-color-scheme: light)">
+<script>(function(){try{var t=localStorage.getItem('atlas-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<link rel="stylesheet" href="../../assets/atlas-ui.css">
+<link rel="stylesheet" href="../../assets/why.css">
+<link rel="stylesheet" href="../../assets/masthead.css">
+<style>
+  section[id^="beat-"]{scroll-margin-top:86px}
+
+  /* ---- 4-beat chapter roadmap ---- */
+  .beatnav{display:flex;flex-wrap:wrap;gap:8px;margin:-28px 0 18px;padding:10px 0 18px;border-bottom:1px solid var(--hair)}
+  .beatpill{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:7px 12px;
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--r);color:var(--mut);
+    font:800 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;
+    transition:border-color .15s,color .15s,background .15s}
+  .beatpill:hover{border-color:var(--blue);color:var(--blue)}
+  .beatpill:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .beatpill.is-active{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+
+  /* ---- unified 2-column Sabarmati Workbench ---- */
+  .wb-breakout{position:relative;margin:24px 0 16px}
+  @media (min-width:920px){
+    .wb-breakout{width:min(1080px,calc(100vw - 48px));left:50%;transform:translateX(-50%)}
+    html[dir="rtl"] .wb-breakout{left:auto;right:50%;transform:translateX(50%)}
+  }
+  .workbench{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);overflow:hidden}
+  .wb-head{padding:14px 16px 12px;border-bottom:1px solid var(--line);background:var(--panel2)}
+  .wb-head .vkick{font:800 9px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}
+  .wb-head h3{font-family:var(--serif);font-weight:400;font-size:clamp(19px,3vw,24px);line-height:1.2;margin:7px 0 12px;color:var(--ink)}
+  .viztabs{display:flex;flex-wrap:wrap;gap:6px}
+  .viztab{min-height:40px;padding:7px 12px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+    color:var(--mut);font:800 10px/1.1 var(--mono);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;
+    transition:border-color .15s,color .15s,background .15s}
+  .viztab:hover{border-color:var(--blue);color:var(--blue)}
+  .viztab.is-active{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+
+  /* live mode scorecard strip */
+  .wb-score{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;
+    background:var(--line);border-bottom:1px solid var(--line)}
+  .wb-stat{background:var(--panel);padding:10px 14px}
+  .wb-stat .sv{font-family:var(--serif);font-size:20px;line-height:1.15;color:var(--ink)}
+  .wb-stat .sv.hot{color:var(--red)}
+  .wb-stat .sv.gold{color:var(--gold)}
+  .wb-stat .sv.blue{color:var(--blue)}
+  .wb-stat .sl{font:700 9.5px/1.35 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--mut);margin-top:3px}
+
+  /* 2-col workbench body */
+  .wb-grid{display:grid;grid-template-columns:1fr;background:var(--bg)}
+  @media (min-width:920px){
+    .wb-grid{grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr)}
+  }
+  .wb-mappane{display:flex;flex-direction:column;min-width:0;background:var(--bg)}
+  @media (min-width:920px){
+    .wb-mappane{border-right:1px solid var(--line)}
+    html[dir="rtl"] .wb-mappane{border-right:0;border-left:1px solid var(--line)}
+  }
+  .vizstage{position:relative;background:var(--bg);padding:8px 8px 4px;flex:1 1 auto}
+  .vizsvg{display:block;width:100%;height:auto;max-height:560px}
+  .vizsvg .ward{stroke:var(--bg);stroke-width:0.9;cursor:pointer;transition:opacity .15s,stroke-width .15s}
+  .vizsvg .ward:hover,.vizsvg .ward:focus-visible{stroke:var(--gold);stroke-width:2.6;outline:none}
+  .vizsvg .ward.is-sel{stroke:var(--gold);stroke-width:3}
+  .vizsvg .maptag{font:800 11px/1 var(--mono);letter-spacing:.08em;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+  .vizsvg .maptag.west{fill:var(--blue)}
+  .vizsvg .maptag.east{fill:var(--red)}
+  .vizsvg .mapscale{font:700 10px/1 var(--mono);fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+  .vizsvg .maploc{font:700 9.5px/1 var(--mono);fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:3.2px;stroke-linejoin:round;opacity:.92}
+
+  .vizramp{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 14px;border-top:1px solid var(--hair);
+    background:var(--panel);font:700 10px/1.3 var(--mono);color:var(--mut)}
+  .vizramp .rtitle{text-transform:uppercase;letter-spacing:.06em;color:var(--ink);margin-right:2px}
+  .vizramp .ritem{display:inline-flex;align-items:center;gap:5px}
+  .vizramp i{display:inline-block;width:12px;height:12px;border-radius:2px;border:1px solid var(--line);flex:0 0 auto}
+
+  .vizleg{display:flex;flex-wrap:wrap;gap:8px 14px;padding:8px 14px;border-top:1px solid var(--hair);background:var(--panel2);
+    font:700 10px/1.3 var(--mono);letter-spacing:.04em;color:var(--mut)}
+  .vizleg span{display:inline-flex;align-items:center;gap:6px}
+  .vizleg i{display:inline-block;width:18px;height:3px;border-radius:2px;flex:0 0 auto}
+  .amts-toggle{display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
+  .vizleg i.op{background:var(--ink)}
+  .vizleg i.dash{height:0;border-top:2.5px dashed var(--blue)}
+  .vizleg i.brts{background:var(--gold)}
+  .vizleg i.cdash{height:0;border-top:3px dashed var(--gold)}
+  .vizleg i.riv{height:4px;background:var(--blue);opacity:.55}
+
+  .wardinsp{padding:10px 14px;border-top:1px solid var(--line);background:var(--panel);font:600 11.5px/1.45 var(--mono);color:var(--mut);min-height:44px}
+  .wardinsp b{color:var(--ink)}
+  .wardinsp .wtag{display:inline-block;padding:2px 6px;border-radius:3px;font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;margin:0 4px;border:1px solid var(--line)}
+  .wardinsp .wtag.east{color:var(--red);border-color:var(--red)}
+  .wardinsp .wtag.west{color:var(--blue);border-color:var(--blue)}
+
+  /* docked comparator pane */
+  .wb-cmppane{display:flex;flex-direction:column;background:var(--panel);min-width:0;border-top:1px solid var(--line)}
+  @media (min-width:920px){.wb-cmppane{border-top:0}}
+  .cmphead{padding:14px 16px 12px;border-bottom:1px solid var(--line);background:var(--panel2)}
+  .cmphead .vkick{font:800 9px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}
+  .cmphead h3{font-family:var(--serif);font-weight:400;font-size:clamp(17px,2.4vw,20px);line-height:1.22;margin:6px 0 10px;color:var(--ink)}
+  .cmpctrl{display:flex;flex-direction:column;gap:8px}
+  .cmpsel{width:100%;min-height:40px;padding:7px 10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);font:700 12px/1.2 var(--mono)}
+  .presetrow{display:flex;flex-wrap:wrap;gap:6px}
+  .cmpsel:focus-visible,.qchip:focus-visible,.ptab:focus-visible,.tpstep:focus-visible,.tpnavbtn:focus-visible,.copybtn:focus-visible,.mailbtn:focus-visible,.jumpbtn:focus-visible,.ew-details summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .qchip,.ptab,.tpstep,.tpnavbtn{min-height:36px;padding:6px 10px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);color:var(--mut);font:800 10px/1.15 var(--mono);letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
+  .qchip:hover,.ptab:hover,.tpstep:hover,.tpnavbtn:hover{border-color:var(--blue);color:var(--blue)}
+  .qchip.is-active,.ptab.is-active,.tpstep.is-active{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+  .tpnavbtn:disabled{opacity:.4;cursor:not-allowed}
+  .cmpbody{padding:14px 16px;flex:1 1 auto}
+  .cmpchips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px}
+  .cchip{display:inline-block;padding:4px 7px;border-radius:3px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:700 9.5px/1.2 var(--mono);letter-spacing:.05em;text-transform:uppercase}
+  .cchip.bad{border-color:var(--red);color:var(--red);background:var(--danger-bg)}
+  .cchip.good{border-color:var(--gold);color:var(--gold)}
+  .cchip.info{border-color:var(--blue);color:var(--blue);background:var(--tag-bg)}
+  .cmprows{display:grid;gap:14px}
+  .cmprow .rlab{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:700 10.5px/1.3 var(--mono);color:var(--ink);margin-bottom:6px}
+  .cmprow .rscale{color:var(--mut);font-size:9.5px;font-weight:600}
+  .dbadge{display:inline-block;padding:2px 6px;border-radius:3px;font:800 9.5px/1.15 var(--mono);border:1px solid var(--line);background:var(--panel2);color:var(--mut);white-space:nowrap}
+  .dbadge.worse{color:var(--red);border-color:var(--red);background:var(--danger-bg)}
+  .dbadge.better{color:var(--gold);border-color:var(--gold)}
+  .dbadge.info{color:var(--blue);border-color:var(--tag-line);background:var(--tag-bg)}
+  .gbar{display:grid;gap:5px}
+  .gbarline{display:grid;grid-template-columns:86px 1fr auto;align-items:center;gap:8px;font:700 9.5px/1.2 var(--mono);color:var(--mut)}
+  .gbarline .gv{color:var(--ink);min-width:52px;text-align:right;font-variant-numeric:tabular-nums}
+  html[dir="rtl"] .gbarline .gv{text-align:left}
+  .gtrack{height:10px;background:var(--bg);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  .gfill{height:100%;border-radius:6px;transition:width .35s ease}
+  .gfill.sel{background:var(--gold)}
+  .gfill.ref{background:var(--blue);opacity:.78}
+  .cmpnote{padding:9px 14px;border-top:1px solid var(--hair);background:var(--panel2);font:600 10.5px/1.45 var(--mono);color:var(--mut)}
+  .vizcap{padding:10px 16px 12px;border-top:1px solid var(--line);background:var(--panel2);font:600 11px/1.45 var(--mono);color:var(--mut)}
+
+  /* ---- progressive disclosure East/West table ---- */
+  .ew-details{margin:18px 0 8px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);overflow:hidden}
+  .ew-details summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:13px 16px;background:var(--panel2);cursor:pointer;color:var(--ink);
+    font:800 11px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+  .ew-details summary::-webkit-details-marker{display:none}
+  .ew-details summary::after{content:"+";font:700 16px/1 var(--mono);color:var(--blue);flex:0 0 auto}
+  .ew-details[open] summary{border-bottom:1px solid var(--line)}
+  .ew-details[open] summary::after{content:"−"}
+  .ewtable-wrap{overflow-x:auto;margin:0;border:0;border-radius:0;background:var(--panel)}
+  .ewtable{width:100%;border-collapse:collapse;font-size:14px}
+  .ewtable caption{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);font:700 10px/1.4 var(--mono);
+    letter-spacing:.08em;text-transform:uppercase;color:var(--mut);background:var(--panel)}
+  .ewtable th,.ewtable td{padding:10px 14px;border-bottom:1px solid var(--hair);text-align:right;vertical-align:top}
+  .ewtable th:first-child,.ewtable td:first-child{text-align:left}
+  .ewtable th{font:800 10px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);background:var(--panel2)}
+  .ewtable tbody tr:last-child td{border-bottom:0}
+  .ewtable td.east{color:var(--red);font-weight:700}
+  .ewtable td.west{color:var(--blue);font-weight:600}
+
+  .counter-note{margin-top:20px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--gold);
+    border-radius:var(--r);font-size:15px;line-height:1.6;color:var(--mut)}
+  .counter-note b{color:var(--ink)}
+
+  .ecogrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:11px;margin-top:16px}
+  .ecocard{background:var(--panel);border:1px solid var(--line);border-top:2px solid var(--gold);border-radius:var(--r);padding:14px 15px}
+  .ecocard h4{font-family:var(--serif);font-weight:400;font-size:17px;line-height:1.25;margin:0 0 7px;color:var(--ink)}
+  .ecocard p{font-size:13.5px;line-height:1.55;color:var(--mut);margin:0}
+
+  /* ---- Section 2: Unified Power Flow Stage ---- */
+  .pwrstage{margin:20px 0 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);overflow:hidden}
+  .pwrtop{padding:14px 16px;border-bottom:1px solid var(--line);background:var(--panel2)}
+  .pwrtop .vkick{font:800 9px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}
+  .pwrtabs{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 11px}
+  .pwrverdict{padding:10px 12px;border-left:3px solid var(--gold);background:var(--panel);border-radius:var(--r);font-size:14px;line-height:1.5;color:var(--ink)}
+  html[dir="rtl"] .pwrverdict{border-left:0;border-right:3px solid var(--gold)}
+  .pwrflow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;padding:16px;margin:0;background:var(--bg)}
+  .pwrflow .link{flex:1 1 130px;min-width:130px;transition:opacity .2s,border-color .2s,transform .2s,box-shadow .2s;position:relative}
+  .pwrflow .link.is-trace{border-color:var(--gold);border-width:2px;transform:translateY(-2px);box-shadow:0 0 0 3px color-mix(in srgb, var(--gold) 20%, transparent)}
+  .pwrflow .link.is-dim{opacity:.42}
+  .farrow{display:none;align-items:center;justify-content:center;color:var(--mut);font:800 16px/1 var(--mono);flex:0 0 auto;padding:0 2px}
+  @media (min-width:720px){.farrow{display:flex}}
+  html[dir="rtl"] .farrow{transform:scaleX(-1)}
+  .fsplit{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;flex:0 0 auto;
+    padding:4px 8px;border-left:2px dashed var(--red);color:var(--red);
+    font:800 8.5px/1.15 var(--mono);letter-spacing:.06em;text-transform:uppercase;text-align:center}
+  @media (max-width:719px){
+    .fsplit{width:100%;border-left:0;border-top:2px dashed var(--red);padding:8px 4px 2px;flex-direction:row}
+  }
+  .bypass-tag{display:none;margin-top:8px;font:800 8.5px/1.1 var(--mono);letter-spacing:.08em;text-transform:uppercase;
+    color:var(--red);border:1px solid var(--red);background:var(--danger-bg);padding:3px 6px;border-radius:3px}
+  .pwrflow .link.is-dim .bypass-tag{display:inline-block}
+
+  /* 3 Chairs, 1 Desk banner */
+  .deskbar{display:grid;gap:10px;padding:14px 16px;border-top:1px solid var(--line);background:var(--panel2)}
+  .deskbar .dkick{font:800 9px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+  .deskrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .chairpill{padding:6px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);
+    color:var(--ink);font:700 10.5px/1.2 var(--mono)}
+  .deskarrow{color:var(--gold);font:800 14px/1 var(--mono)}
+  html[dir="rtl"] .deskarrow{transform:scaleX(-1)}
+  .deskpill{padding:7px 12px;border:1px solid var(--gold);border-radius:var(--r);background:var(--act-bg);
+    color:var(--ink);font:800 11px/1.2 var(--mono)}
+  .deskpill b{color:var(--gold)}
+
+  /* ---- Section 3: 2D Animated SVG Parcel-Grid TP Simulator ---- */
+  .tpbox{margin:20px 0 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);overflow:hidden}
+  .tphead{padding:14px 16px;border-bottom:1px solid var(--line);background:var(--panel2)}
+  .tphead .vkick{font:800 9px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}
+  .tphead h3{font-family:var(--serif);font-weight:400;font-size:clamp(18px,2.8vw,22px);line-height:1.22;margin:6px 0 11px;color:var(--ink)}
+  .tpctrlbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+  .tpsteps{display:flex;flex-wrap:wrap;gap:6px}
+  .tpprevnext{display:flex;gap:6px}
+  .tpgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px 16px;background:var(--bg)}
+  @media (max-width:640px){.tpgrid{grid-template-columns:1fr}}
+  .tpcol{border:1px solid var(--line);border-radius:var(--r);padding:12px 13px;background:var(--panel)}
+  .tpcol h4{font:800 10px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;margin:0 0 10px}
+  .tpcol.west h4{color:var(--blue)}
+  .tpcol.east h4{color:var(--red)}
+  .tpsvg-wrap{border:1px solid var(--line);border-radius:var(--r);background:var(--bg);padding:6px;margin-bottom:10px}
+  .tpsvg{display:block;width:100%;height:auto}
+  .tpcol p{font-size:13.5px;line-height:1.5;color:var(--mut);margin:0}
+
+  /* ---- DAA Expansion & 48-ward Matrix ---- */
+  .daaviz{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0 22px}
+  @media (max-width:640px){.daaviz{grid-template-columns:1fr}}
+  .daacard{border:1px solid var(--line);border-top:2px solid var(--red);border-radius:var(--r);background:var(--panel);padding:14px 15px}
+  .daacard .dkick{font:800 9px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-bottom:8px}
+  .daacard h4{font-family:var(--serif);font-weight:400;font-size:18px;line-height:1.25;margin:0 0 10px;color:var(--ink)}
+  .daabars{display:grid;gap:10px;margin-bottom:10px}
+  .daabar-lab{display:flex;justify-content:space-between;font:700 10.5px/1.2 var(--mono);color:var(--mut);margin-bottom:4px}
+  .daabar-lab b{color:var(--ink)}
+  .daatrack{height:14px;background:var(--bg);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+  .daafill{height:100%;border-radius:4px}
+  .daafill.y13{background:var(--blue);opacity:.72}
+  .daafill.y18{background:var(--red)}
+  .daameta{font:600 11px/1.45 var(--mono);color:var(--mut)}
+  .daameta b{color:var(--ink)}
+  .dotbank-wrap{display:grid;gap:10px;margin-bottom:12px}
+  .dotbank-lab{display:flex;justify-content:space-between;font:700 10px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin-bottom:5px}
+  .dotbank-lab b{color:var(--ink)}
+  .dotgrid{display:flex;flex-wrap:wrap;gap:4px}
+  .wdot{width:11px;height:11px;border-radius:2px;background:var(--panel2);border:1px solid var(--line)}
+  .wdot.daa-e{background:var(--red);border-color:var(--red)}
+  .wdot.daa-w{background:var(--blue);border-color:var(--blue)}
+  .jumpbtn{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:7px 11px;
+    background:var(--panel2);border:1px solid var(--red);border-radius:var(--r);color:var(--red);
+    font:800 10px/1.1 var(--mono);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+  .jumpbtn:hover{background:var(--danger-bg)}
+
+  /* ---- Section 4: Actionable Civic & Reporter Toolkit ---- */
+  .actitem{flex-wrap:nowrap}
+  .actitem .t{flex:1 1 auto;min-width:0}
+  .acttools{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:10px}
+  .authbadge{display:inline-flex;align-items:center;padding:4px 8px;border-radius:3px;border:1px solid var(--tag-line);
+    background:var(--tag-bg);color:var(--blue);font:800 9.5px/1.1 var(--mono);letter-spacing:.05em;text-transform:uppercase}
+  .copybtn,.mailbtn{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:5px 10px;
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--r);color:var(--ink);
+    font:800 9.5px/1.1 var(--mono);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;cursor:pointer}
+  .copybtn:hover,.mailbtn:hover{border-color:var(--gold);color:var(--gold)}
+  .copybtn.is-done{border-color:var(--gold);color:var(--gold);background:var(--panel2)}
+
+  /* ---- RTL ---- */
+  html[dir="rtl"] .pull{border-left:0;padding-left:0;border-right:2px solid var(--blue);padding-right:20px}
+  html[dir="rtl"] .counter-note{border-left:1px solid var(--line);border-right:3px solid var(--gold)}
+  html[dir="rtl"] .ewtable caption{text-align:right}
+  html[dir="rtl"] .ewtable th,html[dir="rtl"] .ewtable td{text-align:left}
+  html[dir="rtl"] .ewtable th:first-child,html[dir="rtl"] .ewtable td:first-child{text-align:right}
+  html[dir="rtl"] .rrow .v{text-align:left;unicode-bidi:plaintext}
+  html[dir="rtl"] .fsplit{border-left:0;border-right:2px dashed var(--red)}
+  html[dir="rtl"] .body,html[dir="rtl"] .lede,html[dir="rtl"] .counter-note,html[dir="rtl"] .cite,html[dir="rtl"] .actitem .t{line-height:1.85}
+  html[dir="rtl"] h1.display,html[dir="rtl"] h2.display{line-height:1.35}
+</style>
+</head>
+<body>
+  <header data-masthead="bar"></header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="sech accent kick rise" data-i18n="hero.kicker">Chapter 06 · burden → who → why → act</div>
+      <h1 class="display rise" data-i18n-html="hero.title_html">Ahmedabad's Metro<br>has a side of the river.<br><em>Even in 2032,<br>it skips the East.</em></h1>
+      <p class="lede rise" data-i18n-html="hero.lede_html">This 2032 scenario maps approved and proposed Metro corridors. The modeled lines miss <b>11 of 30 eastern wards (36.7%)</b> and <b>3 of 18 western wards (16.7%)</b>. The eastern wards hold <b>90.4%</b> of the city's mapped industrial land. They have fewer BRTS stops and a lower median count of scheduled AMTS stop events per ward.</p>
+    </section>
+
+    <nav class="beatnav" aria-label="Chapter roadmap">
+      <a class="beatpill is-active" href="#beat-1" data-beat-link="beat-1">1 · Burden</a>
+      <a class="beatpill" href="#beat-2" data-beat-link="beat-2">2 · Who</a>
+      <a class="beatpill" href="#beat-3" data-beat-link="beat-3">3 · Why</a>
+      <a class="beatpill" href="#beat-4" data-beat-link="beat-4">4 · Act</a>
+    </nav>
+
+    <section id="beat-1">
+      <div class="sech kick rise" data-i18n="s1.kicker">1 · Burden — What riders live with</div>
+      <h2 class="display rise" data-i18n="s1.h2">One city. Two transit maps. One river between them.</h2>
+      <p class="body rise" data-i18n-html="s1.p1_html">Compare the <b>18 wards west</b> of the Sabarmati River against the <b>30 wards east</b> of it across all 48 Ahmedabad Municipal Corporation (AMC) wards. Every figure below avoids corrupted ward population estimates and uses only ward counts, raw transit totals, satellite surface heat, and industrial land area.</p>
+
+      <div class="strip rise">
+        <div class="cell"><div class="big" data-i18n="s1.stat1_val">11 / 30</div><div class="lab" data-i18n="s1.stat1_lab">eastern wards the modeled Metro lines miss, compared with 3 of 18 western wards</div></div>
+        <div class="cell"><div class="big" data-i18n="s1.stat2_val">47.56°C</div><div class="lab" data-i18n="s1.stat2_lab">median eastern surface heat (Landsat 30m LST) — +2.07°C hotter than the West (45.49°C)</div></div>
+        <div class="cell"><div class="big" data-i18n="s1.stat3_val">90.4%</div><div class="lab" data-i18n="s1.stat3_lab">of AMC's 32.01 km² industrial land lies east of the river (28.95 km² vs. 3.06 km²)</div></div>
+        <div class="cell"><div class="big" data-i18n="s1.stat4_val">147 vs 160</div><div class="lab" data-i18n="s1.stat4_lab">total BRTS stops: 30 eastern wards hold fewer stops than 18 western wards (median 3.5 vs 7.0)</div></div>
+      </div>
+
+      <div class="wb-breakout">
+        <figure class="workbench rise" id="sabarmati-viz">
+          <div class="wb-head">
+            <div class="vkick" data-i18n="viz.kicker">Interactive map · Sabarmati divide</div>
+            <h3 data-i18n="viz.h3">Where transit expands vs. where the city works.</h3>
+            <div class="viztabs" role="group" aria-label="Map view mode">
+              <button type="button" class="viztab is-active" data-viz-mode="industry" aria-pressed="true" data-i18n="viz.m1">Industry vs. 2032 rail</button>
+              <button type="button" class="viztab" data-viz-mode="heat" aria-pressed="false" data-i18n="viz.m2">Heat + Janmarg BRTS skew</button>
+              <button type="button" class="viztab" data-viz-mode="counter" aria-pressed="false" data-i18n="viz.m3">Eastern workers corridor</button>
+              <button type="button" class="viztab" data-viz-mode="daa" aria-pressed="false">DAA pockets · 22 wards</button>
+            </div>
+          </div>
+
+          <div class="wb-score" id="wb-score" aria-live="polite" lang="en"></div>
+
+          <div class="wb-grid">
+            <div class="wb-mappane">
+              <div class="vizstage">
+                <svg id="sabarmati-map" class="vizsvg" viewBox="0 0 760 660" role="group" aria-label="Map of Ahmedabad wards split by the Sabarmati River showing industrial land, surface heat, Janmarg BRTS, Metro 2026 and 2032, Disturbed Areas Act pockets, and the illustrative eastern workers corridor"></svg>
+              </div>
+              <div class="vizramp" id="viz-ramp" lang="en"></div>
+              <div class="vizleg">
+                <label class="amts-toggle"><input id="show-amts" type="checkbox"> AMTS</label>
+                <span><i class="op"></i><span data-i18n="viz.leg_op">Operational Metro (2026)</span></span>
+                <span><i class="dash"></i><span data-i18n="viz.leg_plan">Planned 2032 (Ph 2A–3C)</span></span>
+                <span><i class="brts"></i><span data-i18n="viz.leg_brts">Janmarg BRTS (45 routes)</span></span>
+                <span><i class="cdash"></i><span data-i18n="viz.leg_counter">Illustrative corridor (26.21 km)</span></span>
+                <span><i class="riv"></i><span data-i18n="viz.leg_river">Sabarmati River</span></span>
+              </div>
+              <div class="wardinsp" id="ward-inspector" data-i18n="viz.inspect_hint">Hover or tap any ward to inspect verified industrial land, surface heat, BRTS, AMTS, and 2032 Metro access.</div>
+            </div>
+
+            <aside class="wb-cmppane" id="ward-compare" aria-label="Ward comparator">
+              <div class="cmphead">
+                <div class="vkick" data-i18n="cmp.kicker">Find your ward · Compare with the opposite bank</div>
+                <h3 data-i18n="cmp.h3">Tap a ward to see the gap side by side.</h3>
+                <div class="cmpctrl">
+                  <label for="ward-select" data-i18n="cmp.label" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Select AMC ward</label>
+                  <select id="ward-select" class="cmpsel"></select>
+                  <div class="presetrow">
+                    <button type="button" class="qchip" data-ward-preset="47 VATVA">Vatva</button>
+                    <button type="button" class="qchip" data-ward-preset="12 NARODA">Naroda</button>
+                    <button type="button" class="qchip" data-ward-preset="34 MAKTAMPURA">Juhapura</button>
+                    <button type="button" class="qchip" data-ward-preset="18 NAVRANGPURA">Navrangpura</button>
+                  </div>
+                </div>
+              </div>
+              <div class="cmpbody" id="cmp-body"></div>
+              <div class="cmpnote" data-i18n="cmp.note">Gold bar = selected ward. Blue bar = median of the opposite bank of the Sabarmati River (no population denominator).</div>
+            </aside>
+          </div>
+
+          <figcaption class="vizcap" data-i18n="viz.cap">The 2032 map is a scenario with schematic alignments. A line crossing a ward does not establish station access. The eastern corridor is illustrative. Heat uses the ward layer for April 2024 to July 2026. AMTS counts GTFS stop-time records across the feed, including multiple stops on the same trip.</figcaption>
+        </figure>
+      </div>
+
+      <details class="ew-details rise">
+        <summary>Inspect all 9 verified East vs. West indicators (n = 48 wards)</summary>
+        <div class="ewtable-wrap">
+          <table class="ewtable">
+            <caption data-i18n="s1.table_caption">East vs. West of Sabarmati River (n = 48 AMC wards, no population denominator)</caption>
+            <thead>
+              <tr>
+                <th data-i18n="s1.th_metric">Indicator</th>
+                <th data-i18n="s1.th_west">West (18 wards)</th>
+                <th data-i18n="s1.th_east">East (30 wards)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td data-i18n="s1.r1_m">Median surface heat (Landsat 30m LST)</td><td class="west" data-i18n="s1.r1_w">45.49°C</td><td class="east" data-i18n="s1.r1_e">47.56°C (+2.07°C)</td></tr>
+              <tr><td data-i18n="s1.r2_m">Mean surface heat (Landsat 30m LST)</td><td class="west" data-i18n="s1.r2_w">45.84°C</td><td class="east" data-i18n="s1.r2_e">47.37°C (+1.53°C)</td></tr>
+              <tr><td data-i18n="s1.r3_m">Median civic deprivation index (0–1)</td><td class="west" data-i18n="s1.r3_w">0.764</td><td class="east" data-i18n="s1.r3_e">0.848</td></tr>
+              <tr><td data-i18n="s1.r4_m">BRTS stops total (median / ward)</td><td class="west" data-i18n="s1.r4_w">160 (7.0)</td><td class="east" data-i18n="s1.r4_e">147 (3.5)</td></tr>
+              <tr><td data-i18n="s1.r5_m">Median scheduled AMTS stop events per ward</td><td class="west" data-i18n="s1.r5_w">10,302</td><td class="east" data-i18n="s1.r5_e">7,150.5 (−31%)</td></tr>
+              <tr><td data-i18n="s1.r6_m">Industrial land share (of 32.01 km²)</td><td class="west" data-i18n="s1.r6_w">3.06 km² (9.6%)</td><td class="east" data-i18n="s1.r6_e">28.95 km² (90.4%)</td></tr>
+              <tr><td data-i18n="s1.r7_m">Wards the modeled Metro lines miss</td><td class="west" data-i18n="s1.r7_w">3 / 18 (16.7%)</td><td class="east" data-i18n="s1.r7_e">11 / 30 (36.7%)</td></tr>
+              <tr><td data-i18n="s1.r8_m">Wards holding Disturbed Areas Act pockets</td><td class="west" data-i18n="s1.r8_w">6</td><td class="east" data-i18n="s1.r8_e">16</td></tr>
+              <tr><td data-i18n="s1.r9_m">Double-locked wards (high deprivation + library gap)</td><td class="west" data-i18n="s1.r9_w">5</td><td class="east" data-i18n="s1.r9_e">10</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      <p class="counter-note rise" data-i18n-html="s1.counter_p_html">An illustrative eastern corridor runs through <b>Naroda, Nikol, Odhav, Ramol-Hathijan, Vatva, Kubernagar, Thakkarbapanagar and Saijpur Bogha</b>. It adds eight eastern wards to the mapped network. These wards contain <b>14.24 km²</b> of industrial land, or <b>44.5%</b> of the total mapped in AMC. Five of the six transit deserts the planned lines miss lie on this illustrative corridor.</p>
+
+      <div class="ecogrid rise">
+        <div class="ecocard">
+          <h4 data-i18n="eco.c1_t">Greenfield land value vs. factory output</h4>
+          <p data-i18n="eco.c1_b">Phase 3A and 3B extend through western AUDA. Town Planning schemes can set aside land for roads, services and sale. The eastern wards contain 90.4% of the industrial land in the AMC layer.</p>
+        </div>
+        <div class="ecocard">
+          <h4 data-i18n="eco.c2_t">Workers, industry &amp; city-wide growth</h4>
+          <p data-i18n="eco.c2_b">The eastern corridor would cross wards with 14.24 km² of mapped industrial land. Station locations and bus connections would determine how workers could use it.</p>
+        </div>
+        <div class="ecocard">
+          <h4 data-i18n="eco.c3_t">Cleaner air &amp; heat relief</h4>
+          <p data-i18n="eco.c3_b">Frequent rail and bus service could make it easier to switch from private vehicles. The map has no estimate of ridership, emissions or heat effects.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="beat-2">
+      <div class="sech kick rise" data-i18n="s2.kicker">2 · Who — Who draws the lines</div>
+      <h2 class="display rise" data-i18n="s2.h2">One appointed IAS desk wears three hats.</h2>
+      <p class="body rise" data-i18n-html="s2.p1_html">Article 243W allows states to devolve functions to municipalities. Urban planning is among those functions. Gujarat's planning law assigns planning powers to development authorities. The Ahmedabad officials directory records the same state appointee in leadership posts at AMC, AUDA and Janmarg.</p>
+
+      <div class="pwrstage rise" id="power-trace">
+        <div class="pwrtop">
+          <div class="vkick" data-i18n="pwr.hint">Tap a problem to trace who actually decides</div>
+          <div class="pwrtabs" role="group" aria-label="Trace decision chain">
+            <button type="button" class="ptab is-active" data-pwr="metro" aria-pressed="true" data-i18n="pwr.b1">No Metro in my ward</button>
+            <button type="button" class="ptab" data-pwr="brts" aria-pressed="false" data-i18n="pwr.b2">Zero BRTS stops</button>
+            <button type="button" class="ptab" data-pwr="tp" aria-pressed="false" data-i18n="pwr.b3">40% TP land cut</button>
+          </div>
+          <div class="pwrverdict" id="pwr-verdict" aria-live="polite">State Cabinet + GMRC (50:50 JV) choose Metro routes. Elected AMC councillors do not draw the alignment.</div>
+        </div>
+
+        <div class="chain pwrflow" id="pwr-chain">
+          <div class="link broken" data-node="cabinet">
+            <div class="n" data-i18n="s2.c1_n">Step 1 · State Cabinet</div>
+            <div class="t" data-i18n="s2.c1_t">Gujarat UD&amp;UHD + GMRC (50:50 JV)</div>
+            <span class="badge appt" data-i18n="s2.c1_b">State-controlled</span>
+          </div>
+          <div class="farrow" aria-hidden="true">→</div>
+          <div class="link broken" data-node="auda">
+            <div class="n" data-i18n="s2.c2_n">Step 2 · Growth Ring</div>
+            <div class="t" data-i18n="s2.c2_t">AUDA + Town Planning Officers</div>
+            <span class="badge appt" data-i18n="s2.c2_b">Appointed · no vote</span>
+          </div>
+          <div class="farrow" aria-hidden="true">→</div>
+          <div class="link" data-node="ajl">
+            <div class="n" data-i18n="s2.c3_n">Step 3 · BRTS Trunk</div>
+            <div class="t" data-i18n="s2.c3_t">Ahmedabad Janmarg Ltd (AJL)</div>
+            <span class="badge appt" data-i18n="s2.c3_b">IAS-chaired SPV</span>
+          </div>
+          <div class="fsplit" aria-hidden="true"><span>GTPUDA 1976</span><span>split</span></div>
+          <div class="link you" data-node="amc">
+            <div class="n" data-i18n="s2.c4_n">Step 4 · Core Wards</div>
+            <div class="t" data-i18n="s2.c4_t">AMC Council (192 seats / 48 wards)</div>
+            <span class="badge elect" data-i18n="s2.c4_b">Elected · limited say</span>
+            <span class="bypass-tag">Bypassed · no vote</span>
+          </div>
+        </div>
+
+        <div class="deskbar" aria-label="One appointed IAS desk holds three chairs">
+          <div class="dkick">1 appointed IAS desk · 3 institutional chairs</div>
+          <div class="deskrow">
+            <span class="chairpill">AMC Commissioner</span>
+            <span class="deskarrow" aria-hidden="true">+</span>
+            <span class="chairpill">AUDA Chairman</span>
+            <span class="deskarrow" aria-hidden="true">+</span>
+            <span class="chairpill">AJL Chairman</span>
+            <span class="deskarrow" aria-hidden="true">→</span>
+            <span class="deskpill"><b>Banchhanidhi Pani, IAS</b></span>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="subh rise" data-i18n="s2.reach_h">Public offices in the June 2026 directory</h3>
+      <div class="reach rise">
+        <a class="rcard" href="../../cities/ahmedabad/officials/index.html">
+          <div class="cn" data-i18n="s2.o1_cn">AMC · AUDA · AJL (BRTS)</div>
+          <h3 data-i18n="s2.o1_h">Banchhanidhi Pani, IAS</h3>
+          <div class="rrow"><span class="k" data-i18n="s2.o1_k1">Holds</span><span class="v" data-i18n="s2.o1_v1">AMC Municipal Commissioner · AUDA Chairman · AJL Chairman</span></div>
+          <div class="rrow"><span class="k" data-i18n="s2.o1_k2">Selected by</span><span class="v" data-i18n="s2.o1_v2">Government of Gujarat (appointed)</span></div>
+          <div class="rrow"><span class="k" data-i18n="s2.o1_k3">Contact</span><span class="v" data-i18n="s2.o1_v3">chairman-auda@gujarat.gov.in · mc@ahmedabadcity.gov.in</span></div>
+        </a>
+        <a class="rcard" href="../../cities/ahmedabad/officials/index.html">
+          <div class="cn" data-i18n="s2.o2_cn">AUDA Executive</div>
+          <h3 data-i18n="s2.o2_h">Mirant J. Parikh, IAS</h3>
+          <div class="rrow"><span class="k" data-i18n="s2.o2_k1">Post</span><span class="v" data-i18n="s2.o2_v1">Chief Executive Officer, AUDA (effective 13 May 2026)</span></div>
+          <div class="rrow"><span class="k" data-i18n="s2.o2_k2">Selected by</span><span class="v" data-i18n="s2.o2_v2">Government of Gujarat (IAS reshuffle)</span></div>
+          <div class="rrow"><span class="k" data-i18n="s2.o2_k3">Contact</span><span class="v" data-i18n="s2.o2_v3">cea-auda@gujarat.gov.in</span></div>
+        </a>
+      </div>
+    </section>
+
+    <section id="beat-3">
+      <div class="sech kick rise" data-i18n="s3.kicker">3 · Why — Land pooling and legal borders</div>
+      <h2 class="display rise" data-i18n="s3.h2">Why western farmland gets rail before eastern factories do.</h2>
+
+      <div class="tpbox rise" id="tp-sim">
+        <div class="tphead">
+          <div class="vkick" data-i18n="tp.kicker">Visual explainer · How TP land pooling bends the map</div>
+          <h3 data-i18n="tp.h3">Compare a western farm plot and an eastern factory ward.</h3>
+          <div class="tpctrlbar">
+            <div class="tpsteps" role="group" aria-label="Town Planning step">
+              <button type="button" class="tpstep is-active" data-tp-step="1" aria-pressed="true" data-i18n="tp.s1">1 · Before TP</button>
+              <button type="button" class="tpstep" data-tp-step="2" aria-pressed="false" data-i18n="tp.s2">2 · 40% land cut</button>
+              <button type="button" class="tpstep" data-tp-step="3" aria-pressed="false" data-i18n="tp.s3">3 · Rail arrives</button>
+            </div>
+            <div class="tpprevnext">
+              <button type="button" class="tpnavbtn" id="tp-prev" aria-label="Previous step">← Prev</button>
+              <button type="button" class="tpnavbtn" id="tp-next" aria-label="Next step">Next →</button>
+            </div>
+          </div>
+        </div>
+        <div class="tpgrid">
+          <div class="tpcol west">
+            <h4 data-i18n="tp.w_head">West · Greenfield AUDA farmland</h4>
+            <div class="tpsvg-wrap">
+              <svg id="tp-west-bar" class="tpsvg" viewBox="0 0 280 120" role="img" aria-label="Western greenfield AUDA Town Planning parcel grid"></svg>
+            </div>
+            <p id="tp-west-txt"></p>
+          </div>
+          <div class="tpcol east">
+            <h4 data-i18n="tp.e_head">East · Built-out industrial wards</h4>
+            <div class="tpsvg-wrap">
+              <svg id="tp-east-bar" class="tpsvg" viewBox="0 0 280 120" role="img" aria-label="Eastern built-out industrial wards and 2032 Metro coverage"></svg>
+            </div>
+            <p id="tp-east-txt"></p>
+          </div>
+        </div>
+      </div>
+
+      <p class="body rise" data-i18n-html="s3.p1_html">Under Gujarat's planning law, a Town Planning scheme can reorganize plots and allocate land for roads, services and sale. Section 40 assigns a share for sale to fund infrastructure. Western Metro extensions are planned through areas where land can be assembled and developed. The simulator illustrates how land pooling can work. The allocation for each parcel depends on its approved scheme.</p>
+      <p class="body rise" data-i18n-html="s3.p2_html">Sheba Tejani mapped the area covered by Gujarat's <b>Disturbed Areas Act</b> in Ahmedabad. It grew from <b>25.87 km² in 2013 to 39.01 km² in 2018</b>. The largest additions in her study were in Sarkhej and Maktampura, near Juhapura. The ward overlay shows wards with mapped pockets. It does not show the boundary of each notified area.</p>
+
+      <div class="daaviz rise" aria-label="Disturbed Areas Act expansion and ward matrix">
+        <div class="daacard">
+          <div class="dkick">DAA footprint · 2013 → 2018</div>
+          <h4>+51% expansion in five years (8.4% of city)</h4>
+          <div class="daabars">
+            <div>
+              <div class="daabar-lab"><span>2013 notified area</span><b>25.87 km²</b></div>
+              <div class="daatrack"><div class="daafill y13" style="width:66.3%"></div></div>
+            </div>
+            <div>
+              <div class="daabar-lab"><span>2018 notified area</span><b>39.01 km² (+51%)</b></div>
+              <div class="daatrack"><div class="daafill y18" style="width:100%"></div></div>
+            </div>
+          </div>
+          <div class="daameta">Largest expansion around Juhapura: <b>Sarkhej (+9.63 km²)</b> and <b>Maktampura (+3.19 km²)</b>. Source: <b>Tejani (2023)</b>, Urban Studies Vol. 60, p. 607.</div>
+        </div>
+        <div class="daacard">
+          <div class="dkick">48 AMC wards · DAA micro-pockets</div>
+          <h4>22 of 48 wards hold notified DAA pockets</h4>
+          <div class="dotbank-wrap">
+            <div>
+              <div class="dotbank-lab"><span>East (30 wards)</span><b>16 / 30 hold pockets</b></div>
+              <div class="dotgrid" id="daa-grid-east"></div>
+            </div>
+            <div>
+              <div class="dotbank-lab"><span>West (18 wards)</span><b>6 / 18 hold pockets</b></div>
+              <div class="dotgrid" id="daa-grid-west"></div>
+            </div>
+          </div>
+          <button type="button" class="jumpbtn" id="jump-daa-map">Inspect 22 DAA wards on map ↑</button>
+        </div>
+      </div>
+
+      <p class="pull rise" data-i18n-html="s3.pull_html">Dr. B.R. Ambedkar named this spatial trap directly: territorial segregation works as a <em>"cordon sanitaire"</em> (BAWS Vol. 9, p. 187), and state efficiency tied to ruling-class interests becomes <em>"a mere engine of suppression of the servile classes"</em> (BAWS Vol. 9, p. 481).</p>
+    </section>
+
+    <section id="beat-4">
+      <div class="sech accent kick rise" data-i18n="s4.kicker">4 · Act — Questions to put on the record</div>
+      <h2 class="display rise" data-i18n="s4.h2">What citizens, riders, and journalists can ask now.</h2>
+      <p class="body rise" data-i18n-html="s4.p1_html">This chapter offers evidence, not a petition checklist. Use these four questions with ward councillors, MLAs, AUDA, GMRC, and local reporters:</p>
+      <div class="acts rise">
+        <div class="actitem">
+          <div class="t">
+            <b data-i18n="s4.q1_t">Why do the modeled Metro lines miss 11 of 30 eastern wards?</b>
+            <span data-i18n="s4.q1_b">Ask GMRC and the Urban Development Department to publish the ridership and cost-benefit models comparing Phase 3A/3B western extensions against a Naroda–Nikol–Odhav–Vastral–Ramol–Vatva corridor.</span>
+            <div class="acttools">
+              <span class="authbadge">GMRC + UD&amp;UHD</span>
+              <button type="button" class="copybtn" data-copy-q="q1">Copy question</button>
+            </div>
+          </div>
+        </div>
+        <div class="actitem">
+          <div class="t">
+            <b data-i18n="s4.q2_t">Why do 18 western wards hold more BRTS stops than 30 eastern wards?</b>
+            <span data-i18n="s4.q2_b">Ask AJL and AMC for route-by-route actual daily departures and bus wait times for Kubernagar, Thakkarbapanagar, Nikol, Vatva, and Chandlodia — where zero BRTS stops operate today.</span>
+            <div class="acttools">
+              <span class="authbadge">AJL + AMC</span>
+              <button type="button" class="copybtn" data-copy-q="q2">Copy question</button>
+              <a class="mailbtn" href="mailto:mc@ahmedabadcity.gov.in?subject=Public%20Query%3A%20BRTS%20coverage%20in%20eastern%20AMC%20wards&amp;body=Sir%2C%0A%0APlease%20share%20route-by-route%20actual%20daily%20departures%20and%20bus%20wait%20times%20for%20Kubernagar%2C%20Thakkarbapanagar%2C%20Nikol%2C%20Vatva%2C%20and%20Chandlodia%20%E2%80%94%20and%20explain%20why%2018%20western%20wards%20hold%20160%20BRTS%20stops%20while%2030%20eastern%20wards%20hold%20147.">Email draft</a>
+            </div>
+          </div>
+        </div>
+        <div class="actitem">
+          <div class="t">
+            <b data-i18n="s4.q3_t">Who owns the farmland unlocked by Phase 3A and 3B TP schemes?</b>
+            <span data-i18n="s4.q3_b">Ask AUDA to publish machine-readable F-Forms for Shilaj, Godhavi, Bopal and Badrabad. The forms show how each original plot was reconstituted.</span>
+            <div class="acttools">
+              <span class="authbadge">AUDA</span>
+              <button type="button" class="copybtn" data-copy-q="q3">Copy question</button>
+              <a class="mailbtn" href="mailto:chairman-auda@gujarat.gov.in,cea-auda@gujarat.gov.in?subject=Public%20Record%20Request%3A%20Bulk%20F-Forms%20for%20Phase%203A%20and%203B%20TP%20schemes&amp;body=Sir%2C%0A%0APlease%20publish%20bulk%2C%20machine-readable%20F-Forms%20(Original%20Plot%20to%20Final%20Plot%20owners%20and%2040%25%20land%20deductions)%20for%20Shilaj%2C%20Godhavi%2C%20Bopal%2C%20and%20Badrabad%20without%20per-parcel%20CAPTCHA%20gates.">Email draft</a>
+            </div>
+          </div>
+        </div>
+        <div class="actitem">
+          <div class="t">
+            <b data-i18n="s4.q4_t">Which official municipal health and population figures back city planning?</b>
+            <span data-i18n="s4.q4_b">Ask AMC to publish an updated ward-wise population table and a verified municipal clinic/hospital roster (instead of leaving planning reliant on stale census interpolations or crowdsourced OSM points).</span>
+            <div class="acttools">
+              <span class="authbadge">AMC</span>
+              <button type="button" class="copybtn" data-copy-q="q4">Copy question</button>
+              <a class="mailbtn" href="mailto:mc@ahmedabadcity.gov.in?subject=Public%20Query%3A%20Verified%20ward-wise%20population%20and%20clinic%20roster&amp;body=Sir%2C%0A%0APlease%20publish%20an%20updated%20ward-wise%20population%20table%20and%20a%20verified%20municipal%20clinic%20and%20hospital%20roster%20for%20all%2048%20AMC%20wards.">Email draft</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="pull rise" data-i18n-html="s4.pull_html">When one appointed desk runs the corporation, the growth authority, and the bus company, <em>the map stops asking who needs a train and starts asking where land gains value.</em></p>
+
+      <div class="cite rise" style="margin-top:26px" data-i18n-html="cite.html"><b>Sources and method.</b> The <a href="../../cities/ahmedabad/sources/index.html">Ahmedabad sources inventory</a> documents the ward, bus, industrial land and Landsat layers. The <a href="https://www.gujaratmetrorail.com/project-overview2/">GMRC project overview</a> and <a href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2271058&amp;lang=1&amp;reg=1">Phase 2A Cabinet release</a> document the network proposals. Ward intersections use the schematic routes in the map. The ward heat measure is the mean for each ward. The East and West summaries compare those ward means. The notified-area comparison comes from <a href="https://journals.sagepub.com/doi/full/10.1177/00420980221110738">Sheba Tejani's study</a>. The <a href="https://www.indiacode.nic.in/bitstream/123456789/4658/1/tpudact.pdf">Gujarat planning law</a> sets the rules for Town Planning schemes.</div>
+
+      <div class="endnav rise">
+        <a class="btn" href="../index.html" data-i18n="nav.all">← All chapters</a>
+        <a class="btn ghost" href="../../cities/ahmedabad/index.html" data-i18n="nav.atlas">Open Ahmedabad atlas</a>
+        <a class="btn ghost" href="../../cities/ahmedabad/officials/index.html" data-i18n="nav.officials">Who governs Ahmedabad</a>
+        <a class="btn ghost" href="../../cities/ahmedabad/sources/index.html" data-i18n="nav.sources">Sources inventory</a>
+      </div>
+    </section>
+
+    <div class="foot" data-i18n-html="foot.html">
+      A research reading of public records, built for <b>The Unelected City</b>. Every figure in this chapter is verified from <code>data.json</code> with zero unverified population denominators.
+    </div>
+  </main>
+
+  <script src="../../assets/i18n.js"></script>
+  <script src="./data.js"></script>
+  <script src="./map_geom.js"></script>
+  <script src="./locales/en.js"></script>
+  <script src="./locales/gu.js"></script>
+  <script src="./locales/hi.js"></script>
+  <script src="./locales/as.js"></script>
+  <script src="./locales/bn.js"></script>
+  <script src="./locales/brx.js"></script>
+  <script src="./locales/doi.js"></script>
+  <script src="./locales/kn.js"></script>
+  <script src="./locales/ks.js"></script>
+  <script src="./locales/kok.js"></script>
+  <script src="./locales/mai.js"></script>
+  <script src="./locales/ml.js"></script>
+  <script src="./locales/mni.js"></script>
+  <script src="./locales/mr.js"></script>
+  <script src="./locales/ne.js"></script>
+  <script src="./locales/or.js"></script>
+  <script src="./locales/pa.js"></script>
+  <script src="./locales/sat.js"></script>
+  <script src="./locales/sd.js"></script>
+  <script src="./locales/ta.js"></script>
+  <script src="./locales/te.js"></script>
+  <script src="./locales/ur.js"></script>
+  <script src="./locales/bho.js"></script>
+  <script src="./locales/mwr.js"></script>
+  <script src="./locales/bhb.js"></script>
+  <script src="./locales/hne.js"></script>
+  <script src="./locales/awa.js"></script>
+  <script src="./locales/kfr.js"></script>
+  <script src="./locales/tcy.js"></script>
+  <script src="./locales/gon.js"></script>
+  <script src="./locales/kha.js"></script>
+  <script src="./locales/lus.js"></script>
+  <script>
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{
+        if(!e.isIntersecting) return;
+        const el=e.target; el.classList.add('in');
+        el.querySelectorAll('.fill').forEach(f=>{ f.style.width=f.dataset.w+'%'; });
+        io.unobserve(el);
+      });
+    },{threshold:.12});
+    document.querySelectorAll('.rise').forEach(el=>io.observe(el));
+
+    // 4-beat chapter roadmap scroll spy
+    (function initBeatNav(){
+      const links = Array.from(document.querySelectorAll('[data-beat-link]'));
+      if(!links.length || typeof IntersectionObserver === 'undefined') return;
+      function setActive(id){
+        links.forEach(a=>a.classList.toggle('is-active', a.getAttribute('data-beat-link') === id));
+      }
+      const spy = new IntersectionObserver((entries)=>{
+        const visible = entries.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio - a.intersectionRatio);
+        if(visible.length) setActive(visible[0].target.id);
+      }, { rootMargin: '-18% 0px -58% 0px', threshold: [0.05, 0.25, 0.5] });
+      ['beat-1','beat-2','beat-3','beat-4'].forEach(id=>{
+        const s = document.getElementById(id);
+        if(s) spy.observe(s);
+      });
+      links.forEach(a=>{
+        a.addEventListener('click', ()=>setActive(a.getAttribute('data-beat-link')));
+      });
+    })();
+
+    if(window.ATLAS_I18N && window.WHY_TRANSIT_LOCALES){
+      window.ATLAS_I18N.registerPage(window.WHY_TRANSIT_LOCALES);
+    }
+
+    function applyLocale(code, opts){
+      if(window.ATLAS_I18N) return window.ATLAS_I18N.setLang(code, opts);
+      return false;
+    }
+
+    function translate(key, fallback){
+      const code = window.ATLAS_I18N ? window.ATLAS_I18N.getLang() : 'en';
+      const locales = window.WHY_TRANSIT_LOCALES || {};
+      return locales[code]?.[key] ?? locales.en?.[key] ?? fallback;
+    }
+
+    (function initMap(){
+      const G = window.WHY_TRANSIT_MAP;
+      const svg = document.getElementById('sabarmati-map');
+      const insp = document.getElementById('ward-inspector');
+      const scoreEl = document.getElementById('wb-score');
+      const rampEl = document.getElementById('viz-ramp');
+      if(!G || !svg) return;
+
+      const showAmts = document.getElementById("show-amts");
+      let mode = 'industry';
+      let selected = G.wards.find(w=>w.n === '47 VATVA') || null;
+      const NS = 'http://www.w3.org/2000/svg';
+
+      const MODE_SCORES = {
+        industry: [
+          { v: '90.4%', l: 'East industry (28.95 km²)', c: 'hot' },
+          { v: '11/30 vs 3/18', l: 'Wards missed by modeled Metro lines (East vs West)', c: 'hot' }
+        ],
+        heat: [
+          { v: '47.56°C (+2.07°C)', l: 'East median surface heat', c: 'hot' },
+          { v: '147 vs 160', l: 'BRTS stops (East vs West)', c: 'hot' },
+          { v: '7,150.5 vs 10,302 (−31%)', l: 'Median AMTS stop events (East vs West)', c: 'blue' }
+        ],
+        counter: [
+          { v: '34 → 42 / 48', l: 'Wards crossed by a line', c: 'gold' },
+          { v: '11/30 → 3/30', l: 'East wards skipped', c: 'gold' },
+          { v: '+14.24 km² (44.5%)', l: 'Industrial land in newly crossed wards', c: 'blue' },
+          { v: '5 / 6', l: 'Transit deserts crossed', c: 'gold' }
+        ],
+        daa: [
+          { v: '25.87 → 39.01 km²', l: 'DAA area 2013→2018 (+51%)', c: 'hot' },
+          { v: '16/30 vs 6/18', l: 'Wards w/ DAA pockets (East vs West)', c: 'hot' },
+          { v: '8.4%', l: 'City share notified (2018)', c: 'blue' }
+        ]
+      };
+
+      const MODE_RAMPS = {
+        industry: {
+          title: 'Industrial land / ward:',
+          items: [
+            { c: '#9f1239', t: '≥ 3.0 km²' },
+            { c: '#be123c', t: '1.5–3.0' },
+            { c: '#e11d48', t: '0.5–1.5' },
+            { c: '#fda4af', t: '0.1–0.5' },
+            { c: '#60a5fa', t: 'West <0.1' },
+            { c: '#94a3b8', t: 'East <0.1' }
+          ]
+        },
+        heat: {
+          title: 'Landsat 30m LST:',
+          items: [
+            { c: '#991b1b', t: '≥ 48.0°C' },
+            { c: '#dc2626', t: '47.0–48.0' },
+            { c: '#ea580c', t: '46.2–47.0' },
+            { c: '#f59e0b', t: '45.4–46.2' },
+            { c: '#60a5fa', t: '< 45.4°C' },
+            { c: 'transparent', b: '#facc15', t: 'Zero BRTS & no Metro' }
+          ]
+        },
+        counter: {
+          title: '2032 rail crossings:',
+          items: [
+            { c: '#eab308', t: 'Added by 26.21 km spine (8 wards)' },
+            { c: '#60a5fa', t: 'West served (2032)' },
+            { c: '#64748b', t: 'East served (2032)' },
+            { c: '#ef4444', t: 'No crossing (6 wards)' }
+          ]
+        },
+        daa: {
+          title: 'DAA micro-pockets:',
+          items: [
+            { c: '#be123c', t: 'East ward w/ pocket (16)' },
+            { c: '#2563eb', t: 'West ward w/ pocket (6)' },
+            { c: '#94a3b8', t: 'No documented pocket (26)' }
+          ]
+        }
+      };
+
+      function el(tag, attrs){
+        const node = document.createElementNS(NS, tag);
+        if(attrs) Object.keys(attrs).forEach(k=>node.setAttribute(k, attrs[k]));
+        return node;
+      }
+
+      function wardFill(w){
+        if(mode === 'industry'){
+          if(w.ind >= 3.0) return '#9f1239';
+          if(w.ind >= 1.5) return '#be123c';
+          if(w.ind >= 0.5) return '#e11d48';
+          if(w.ind >= 0.1) return '#fda4af';
+          return w.s === 'West' ? '#60a5fa' : '#94a3b8';
+        }
+        if(mode === 'heat'){
+          if(w.lst >= 48.0) return '#991b1b';
+          if(w.lst >= 47.0) return '#dc2626';
+          if(w.lst >= 46.2) return '#ea580c';
+          if(w.lst >= 45.4) return '#f59e0b';
+          return '#60a5fa';
+        }
+        if(mode === 'daa'){
+          if(w.daa) return w.s === 'East' ? '#be123c' : '#2563eb';
+          return '#94a3b8';
+        }
+        // mode === 'counter'
+        if(w.gained) return '#eab308';
+        if(w.m32) return w.s === 'West' ? '#60a5fa' : '#64748b';
+        return '#ef4444';
+      }
+
+      function wardOpacity(w){
+        if(mode === 'industry') return w.ind >= 0.1 ? '0.84' : (w.s === 'West' ? '0.32' : '0.24');
+        if(mode === 'heat') return '0.8';
+        if(mode === 'daa') return w.daa ? '0.84' : '0.22';
+        return w.gained ? '0.88' : (w.m32 ? '0.28' : '0.56');
+      }
+
+      function esc(s){
+        return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      }
+
+      function renderScore(){
+        if(!scoreEl) return;
+        const rows = MODE_SCORES[mode] || MODE_SCORES.industry;
+        scoreEl.innerHTML = rows.map(r=>
+          '<div class="wb-stat"><div class="sv ' + r.c + '">' + esc(r.v) + '</div><div class="sl">' + esc(r.l) + '</div></div>'
+        ).join('');
+      }
+
+      function renderRamp(){
+        if(!rampEl) return;
+        const cfg = MODE_RAMPS[mode] || MODE_RAMPS.industry;
+        rampEl.innerHTML = '<span class="rtitle">' + esc(cfg.title) + '</span>' +
+          cfg.items.map(it=>{
+            const st = it.b
+              ? 'background:' + it.c + ';border:2px solid ' + it.b
+              : 'background:' + it.c;
+            return '<span class="ritem"><i style="' + st + '"></i>' + esc(it.t) + '</span>';
+          }).join('');
+      }
+
+      function showWard(w){
+        if(!insp || !w) return;
+        const sideCls = w.s === 'East' ? 'east' : 'west';
+        const m32Txt = w.m32 ? 'Yes' : (w.gained ? 'No → Linked by counter-corridor' : 'No');
+        insp.innerHTML =
+          '<b>' + esc(w.n) + '</b>' +
+          '<span class="wtag ' + sideCls + '">' + esc(w.s) + '</span> · ' +
+          'Industry: <b>' + w.ind.toFixed(2) + ' km²</b> · ' +
+          'Heat: <b>' + w.lst.toFixed(2) + '°C</b> · ' +
+          'BRTS: <b>' + w.brts + '</b> · ' +
+          'AMTS stop events: <b>' + w.amts.toLocaleString() + '</b> · ' +
+          '2032 rail crossing: <b>' + m32Txt + '</b>' +
+          (w.daa ? ' · <b>DAA pocket</b>' : '');
+      }
+
+      function selectWard(w){
+        selected = w;
+        showWard(w);
+        svg.querySelectorAll('[data-ward]').forEach(path=>{
+          const isSelected = path.dataset.ward === w.n;
+          path.classList.toggle('is-sel', isSelected);
+          path.setAttribute('aria-pressed', String(isSelected));
+        });
+      }
+
+      function render(){
+        while(svg.firstChild) svg.removeChild(svg.firstChild);
+
+        // 1. Ward polygons
+        const wg = el('g', { id: 'layer-wards' });
+        G.wards.forEach(w=>{
+          const isZeroBrtsNoM = mode === 'heat' && w.brts === 0 && !w.m32;
+          const isSel = Boolean(selected && selected.n === w.n);
+          const p = el('path', {
+            d: w.d,
+            class: 'ward' + (isSel ? ' is-sel' : ''),
+            fill: wardFill(w),
+            'fill-opacity': wardOpacity(w),
+            tabindex: '0',
+            role: 'button',
+            'data-ward': w.n,
+            'aria-pressed': String(isSel),
+            'aria-label': w.n + ' (' + w.s + '): ' + w.ind.toFixed(2) + ' km² industrial, ' + w.lst.toFixed(2) + '°C LST, ' + w.brts + ' BRTS stops' + (w.daa ? ', DAA pocket' : '')
+          });
+          if(isZeroBrtsNoM){
+            p.setAttribute('stroke', '#facc15');
+            p.setAttribute('stroke-width', '2.4');
+          }
+          p.addEventListener('mouseenter', ()=>showWard(w));
+          p.addEventListener('focus', ()=>showWard(w));
+          p.addEventListener('click', ()=>{
+            selectWard(w);
+            if(window.WHY_TRANSIT_SELECT_WARD) window.WHY_TRANSIT_SELECT_WARD(w.n, { fromMap: true });
+          });
+          p.addEventListener('keydown', e=>{
+            if(e.key === 'Enter' || e.key === ' '){
+              e.preventDefault();
+              p.dispatchEvent(new MouseEvent('click'));
+            }
+          });
+          wg.appendChild(p);
+        });
+        svg.appendChild(wg);
+
+        // 2. Sabarmati River
+        const rg = el('g', { 'pointer-events': 'none' });
+        G.river.forEach(d=>rg.appendChild(el('path', {
+          d, fill: 'none', stroke: '#38bdf8', 'stroke-width': '5.5', 'stroke-opacity': '0.58', 'stroke-linecap': 'round'
+        })));
+        svg.appendChild(rg);
+
+        if(showAmts.checked){
+          const amts = el('g', { id: 'layer-amts', 'pointer-events': 'none' });
+          G.amts.forEach(d=>amts.appendChild(el('path', {
+            d, fill: 'none', stroke: 'var(--mut)', 'stroke-width': '1.1', 'stroke-opacity': '0.48'
+          })));
+          svg.appendChild(amts);
+        }
+
+        // 3. Janmarg BRTS corridors
+        const bg = el('g', { 'pointer-events': 'none' });
+        G.brts.forEach(d=>bg.appendChild(el('path', {
+          d, fill: 'none', stroke: '#d97706',
+          'stroke-width': mode === 'heat' ? '2.8' : '1.4',
+          'stroke-opacity': mode === 'heat' ? '0.92' : (mode === 'daa' ? '0.28' : '0.45')
+        })));
+        svg.appendChild(bg);
+
+        // 4. Operational Metro (2026)
+        const mog = el('g', { 'pointer-events': 'none' });
+        G.metroOp.forEach(m=>mog.appendChild(el('path', {
+          d: m.d, fill: 'none', stroke: 'var(--ink)',
+          'stroke-width': mode === 'industry' ? '2.8' : '2.0',
+          'stroke-opacity': mode === 'counter' || mode === 'daa' ? '0.55' : '0.95',
+          'stroke-linecap': 'round'
+        })));
+        svg.appendChild(mog);
+
+        // 5. Planned 2032 Metro (Ph 2A-3C)
+        const mpg = el('g', { 'pointer-events': 'none' });
+        G.metroPlan.forEach(m=>{
+          const isApproved = m.stage === 'approved_2029_30';
+          mpg.appendChild(el('path', {
+            d: m.d, fill: 'none',
+            stroke: m.outside ? '#2563eb' : '#0284c7',
+            'stroke-width': m.outside ? (mode === 'industry' ? '3.4' : '2.4') : '2.2',
+            'stroke-dasharray': isApproved ? 'none' : '8 5',
+            'stroke-opacity': mode === 'counter' || mode === 'daa' ? '0.48' : '0.96',
+            'stroke-linecap': 'round'
+          }));
+        });
+        svg.appendChild(mpg);
+
+        // 6. Illustrative Eastern Workers Counter-Corridor
+        const cg = el('g', { 'pointer-events': 'none' });
+        const showStrong = mode === 'counter';
+        cg.appendChild(el('path', {
+          d: G.counter.d, fill: 'none', stroke: '#eab308',
+          'stroke-width': showStrong ? '4.8' : '2.2',
+          'stroke-dasharray': '10 6',
+          'stroke-opacity': showStrong ? '0.98' : (mode === 'daa' ? '0.28' : '0.52'),
+          'stroke-linecap': 'round'
+        }));
+        G.counter.stops.forEach(s=>{
+          const c = el('circle', {
+            cx: s.x, cy: s.y,
+            r: showStrong ? (s.interchange ? '6.5' : '4.0') : (s.interchange ? '4.0' : '2.5'),
+            fill: s.interchange ? 'var(--bg)' : '#eab308',
+            stroke: s.interchange ? '#eab308' : 'var(--bg)',
+            'stroke-width': s.interchange ? '2.6' : '1.4',
+            opacity: showStrong ? '1' : (mode === 'daa' ? '0.32' : '0.62')
+          });
+          cg.appendChild(c);
+        });
+        svg.appendChild(cg);
+
+        // 7. Named Ahmedabad landmarks (ward centroids)
+        const mg = el('g', { 'pointer-events': 'none' });
+        (G.landmarks || []).forEach(lm=>{
+          mg.appendChild(el('circle', {
+            cx: lm.x, cy: lm.y, r: '2.2', fill: 'var(--ink)', opacity: '0.8'
+          }));
+          const t = el('text', { x: lm.x, y: lm.y - 6, class: 'maploc', 'text-anchor': 'middle' });
+          t.textContent = lm.label;
+          mg.appendChild(t);
+        });
+        svg.appendChild(mg);
+
+        // 8. Localized West / East callout labels
+        const lg = el('g', { 'pointer-events': 'none' });
+        const wLbl = el('text', { x: 24, y: 42, class: 'maptag west' });
+        wLbl.textContent = translate('viz.west_tag', 'WEST · GREENFIELD TP');
+        lg.appendChild(wLbl);
+
+        const eLbl = el('text', { x: 736, y: 42, class: 'maptag east', 'text-anchor': 'end' });
+        eLbl.textContent = translate('viz.east_tag', 'EAST · 90.4% INDUSTRY');
+        lg.appendChild(eLbl);
+
+        // 5 km scale bar + North arrow (bottom left)
+        const sx = 24, sy = 636, sw = G.scaleBarPx || 100;
+        lg.appendChild(el('line', { x1: sx, y1: sy, x2: sx + sw, y2: sy, stroke: 'var(--ink)', 'stroke-width': '2.5' }));
+        lg.appendChild(el('line', { x1: sx, y1: sy - 5, x2: sx, y2: sy + 5, stroke: 'var(--ink)', 'stroke-width': '2' }));
+        lg.appendChild(el('line', { x1: sx + sw, y1: sy - 5, x2: sx + sw, y2: sy + 5, stroke: 'var(--ink)', 'stroke-width': '2' }));
+        const st = el('text', { x: sx + sw / 2, y: sy - 8, class: 'mapscale', 'text-anchor': 'middle' });
+        st.textContent = '5 km';
+        lg.appendChild(st);
+
+        const nt = el('text', { x: 736, y: 636, class: 'mapscale', 'text-anchor': 'end' });
+        nt.textContent = 'N ↑';
+        lg.appendChild(nt);
+
+        svg.appendChild(lg);
+        renderScore();
+        renderRamp();
+      }
+
+      function setMode(nextMode){
+        if(!MODE_SCORES[nextMode]) return;
+        mode = nextMode;
+        document.querySelectorAll('[data-viz-mode]').forEach(b=>{
+          const on = b.getAttribute('data-viz-mode') === mode;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        render();
+      }
+
+      window.WHY_TRANSIT_SET_MODE = setMode;
+      window.WHY_TRANSIT_HIGHLIGHT_WARD = function(name){
+        const w = G.wards.find(x=>x.n === name);
+        if(!w) return;
+        selectWard(w);
+      };
+
+      document.querySelectorAll('[data-viz-mode]').forEach(btn=>{
+        btn.addEventListener('click', ()=>setMode(btn.getAttribute('data-viz-mode')));
+      });
+
+      showAmts.addEventListener('change', render);
+      document.addEventListener('atlas:langchange', render);
+      render();
+      if(selected) showWard(selected);
+    })();
+
+    (function initPedagogy(){
+      const G = window.WHY_TRANSIT_MAP;
+      const selEl = document.getElementById('ward-select');
+      const cmpBody = document.getElementById('cmp-body');
+      if(!G || !selEl || !cmpBody) return;
+
+      const NS = 'http://www.w3.org/2000/svg';
+
+      function esc(s){
+        return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      }
+      function median(arr){
+        const s = arr.slice().sort((a,b)=>a-b);
+        const m = Math.floor(s.length / 2);
+        return s.length % 2 ? s[m] : (s[m-1] + s[m]) / 2;
+      }
+
+      const westW = G.wards.filter(w=>w.s === 'West');
+      const eastW = G.wards.filter(w=>w.s === 'East');
+      const med = {
+        West: { ind: median(westW.map(w=>w.ind)), lst: median(westW.map(w=>w.lst)), brts: median(westW.map(w=>w.brts)), amts: median(westW.map(w=>w.amts)) },
+        East: { ind: median(eastW.map(w=>w.ind)), lst: median(eastW.map(w=>w.lst)), brts: median(eastW.map(w=>w.brts)), amts: median(eastW.map(w=>w.amts)) },
+      };
+      const maxVal = {
+        ind: Math.max(...G.wards.map(w=>w.ind), 1),
+        brts: Math.max(...G.wards.map(w=>w.brts), 1),
+        amts: Math.max(...G.wards.map(w=>w.amts), 1),
+      };
+
+      const sortedWards = G.wards.slice().sort((a,b)=>a.n.localeCompare(b.n));
+      selEl.innerHTML = sortedWards.map(w=>'<option value="' + esc(w.n) + '">' + esc(w.n) + ' (' + esc(w.s) + ')</option>').join('');
+      let curWard = '47 VATVA';
+      if(!G.wards.some(w=>w.n === curWard)) curWard = sortedWards[0].n;
+      selEl.value = curWard;
+
+      function signedFmt(diff, decimals, suffix){
+        const sign = diff > 0 ? '+' : (diff < 0 ? '−' : '');
+        const abs = Math.abs(diff);
+        const num = decimals === 0 ? Math.round(abs).toLocaleString() : abs.toFixed(decimals);
+        return sign + num + (suffix || '');
+      }
+
+      function barRow(label, scaleHint, wVal, rVal, pctFn, fmt, refLabel, deltaTxt, deltaCls){
+        const wp = Math.max(4, Math.min(100, pctFn(wVal)));
+        const rp = Math.max(4, Math.min(100, pctFn(rVal)));
+        return '<div class="cmprow">' +
+          '<div class="rlab">' +
+            '<span>' + esc(label) + (scaleHint ? ' <span class="rscale">' + esc(scaleHint) + '</span>' : '') + '</span>' +
+            '<span class="dbadge ' + deltaCls + '">' + esc(deltaTxt) + '</span>' +
+          '</div>' +
+          '<div class="gbar">' +
+            '<div class="gbarline"><span>Selected ward</span><div class="gtrack"><div class="gfill sel" style="width:' + wp.toFixed(1) + '%"></div></div><span class="gv">' + esc(fmt(wVal)) + '</span></div>' +
+            '<div class="gbarline"><span>' + esc(refLabel) + '</span><div class="gtrack"><div class="gfill ref" style="width:' + rp.toFixed(1) + '%"></div></div><span class="gv">' + esc(fmt(rVal)) + '</span></div>' +
+          '</div></div>';
+      }
+
+      function renderWard(name, opts){
+        const w = G.wards.find(x=>x.n === name) || sortedWards[0];
+        curWard = w.n;
+        selEl.value = w.n;
+        document.querySelectorAll('[data-ward-preset]').forEach(b=>{
+          b.classList.toggle('is-active', b.getAttribute('data-ward-preset') === curWard);
+        });
+        const opp = w.s === 'East' ? 'West' : 'East';
+        const ref = med[opp];
+        const chips = [];
+        chips.push('<span class="cchip ' + (w.s === 'East' ? 'bad' : 'info') + '">' + esc(w.s) + '</span>');
+        chips.push('<span class="cchip ' + (w.m32 ? 'info' : 'bad') + '">2032 rail crossing: ' + (w.m32 ? 'Yes' : 'No') + '</span>');
+        if(w.gained) chips.push('<span class="cchip good">Linked by Eastern Corridor</span>');
+        if(w.daa) chips.push('<span class="cchip bad">DAA pocket</span>');
+        if(w.desert) chips.push('<span class="cchip bad">Transit desert</span>');
+        if(w.brts === 0 && !w.m32) chips.push('<span class="cchip bad">Zero BRTS · No Metro</span>');
+
+        const dInd = w.ind - ref.ind;
+        const dLst = w.lst - ref.lst;
+        const dBrts = w.brts - ref.brts;
+        const dAmts = w.amts - ref.amts;
+
+        cmpBody.innerHTML =
+          '<div class="cmpchips">' + chips.join('') + '</div>' +
+          '<div class="cmprows">' +
+            barRow('Industrial land', '', w.ind, ref.ind, v=>(v / maxVal.ind) * 100, v=>v.toFixed(2) + ' km²', opp + ' median', signedFmt(dInd, 2, ' km²'), dInd > 0.2 ? 'worse' : 'info') +
+            barRow('Surface heat', '(43–50°C scale)', w.lst, ref.lst, v=>((v - 43) / 7) * 100, v=>v.toFixed(2) + '°C', opp + ' median', signedFmt(dLst, 2, '°C'), dLst > 0.5 ? 'worse' : (dLst < -0.5 ? 'better' : 'info')) +
+            barRow('BRTS stops', '', w.brts, ref.brts, v=>(v / maxVal.brts) * 100, v=>String(Math.round(v * 10) / 10), opp + ' median', signedFmt(dBrts, 1, ''), dBrts < 0 ? 'worse' : 'better') +
+            barRow('AMTS stop events', '', w.amts, ref.amts, v=>(v / maxVal.amts) * 100, v=>Math.round(v).toLocaleString(), opp + ' median', signedFmt(dAmts, 0, ''), dAmts < 0 ? 'worse' : 'better') +
+          '</div>';
+
+        if(!(opts && opts.fromMap) && window.WHY_TRANSIT_HIGHLIGHT_WARD){
+          window.WHY_TRANSIT_HIGHLIGHT_WARD(w.n);
+        }
+      }
+
+      selEl.addEventListener('change', ()=>renderWard(selEl.value));
+      document.querySelectorAll('[data-ward-preset]').forEach(btn=>{
+        btn.addEventListener('click', ()=>renderWard(btn.getAttribute('data-ward-preset')));
+      });
+      window.WHY_TRANSIT_SELECT_WARD = renderWard;
+      renderWard(curWard, { fromMap: true });
+
+      // Module 2: Tap-to-trace Power Diagram
+      const pwrMap = {
+        metro: { nodes: ['cabinet', 'auda'], key: 'pwr.v1', fb: 'State Cabinet + GMRC (50:50 JV) choose Metro routes. Elected AMC councillors do not draw the alignment.' },
+        brts:  { nodes: ['ajl'], key: 'pwr.v2', fb: 'Ahmedabad Janmarg Ltd (AJL) runs BRTS under the same appointed IAS Chairman.' },
+        tp:    { nodes: ['auda', 'cabinet'], key: 'pwr.v3', fb: 'AUDA and state-appointed Town Planning Officers run TP land pooling under GTPUDA 1976.' },
+      };
+      let curPwr = 'metro';
+      function renderPwr(){
+        const cfg = pwrMap[curPwr];
+        document.querySelectorAll('[data-pwr]').forEach(b=>{
+          const on = b.getAttribute('data-pwr') === curPwr;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        document.querySelectorAll('#pwr-chain .link').forEach(link=>{
+          const active = cfg.nodes.indexOf(link.getAttribute('data-node')) !== -1;
+          link.classList.toggle('is-trace', active);
+          link.classList.toggle('is-dim', !active);
+        });
+        const v = document.getElementById('pwr-verdict');
+        if(v) v.textContent = translate(cfg.key, cfg.fb);
+      }
+      document.querySelectorAll('[data-pwr]').forEach(btn=>{
+        btn.addEventListener('click', ()=>{ curPwr = btn.getAttribute('data-pwr'); renderPwr(); });
+      });
+      renderPwr();
+
+      // Module 3: 2D Animated SVG Parcel-Grid TP Simulator
+      let curTp = 1;
+      function svgRect(x, y, w, h, fill, stroke, rx){
+        return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (rx || 2) + '" fill="' + fill + '" stroke="' + (stroke || 'var(--bg)') + '" stroke-width="1"/>';
+      }
+      function svgTxt(x, y, txt, fill, size, anchor){
+        return '<text x="' + x + '" y="' + y + '" fill="' + (fill || 'var(--ink)') + '" font-family="ui-monospace,Menlo,monospace" font-size="' + (size || 9.5) + '" font-weight="800" text-anchor="' + (anchor || 'middle') + '">' + esc(txt) + '</text>';
+      }
+
+      function renderWestSvg(step){
+        let out = '';
+        // 5x5 parcel grid (25 parcels)
+        const gx = 16, gy = 14, cw = 46, ch = 15, gap = 4;
+        for(let r = 0; r < 5; r++){
+          for(let c = 0; c < 5; c++){
+            const idx = r * 5 + c;
+            const x = gx + c * (cw + gap);
+            const y = gy + r * (ch + gap);
+            let fill = 'var(--blue)';
+            let op = '0.35';
+            if(step === 1){
+              fill = 'var(--blue)';
+              op = '0.28';
+            } else if(step === 2){
+              const isBank = idx >= 15; // 10 of 25 = 40%
+              fill = isBank ? 'var(--gold)' : 'var(--blue)';
+              op = isBank ? '0.92' : '0.78';
+            } else {
+              const isBank = idx >= 15;
+              fill = isBank ? 'var(--gold)' : 'var(--blue)';
+              op = '0.95';
+            }
+            out += '<rect x="' + x + '" y="' + y + '" width="' + cw + '" height="' + ch + '" rx="2" fill="' + fill + '" fill-opacity="' + op + '" stroke="var(--bg)" stroke-width="1"/>';
+          }
+        }
+        if(step === 1){
+          out += svgTxt(140, 113, '25/25 plots · 100% open AUDA farmland', 'var(--blue)', 9.2);
+        } else if(step === 2){
+          out += svgTxt(84, 113, '15 Final Plots (60%)', 'var(--blue)', 9);
+          out += svgTxt(212, 113, '10 AUDA bank (40%)', 'var(--gold)', 9);
+        } else {
+          // Dashed blue Metro corridor + 4 stations
+          out += '<path d="M10,58 L270,58" stroke="var(--ink)" stroke-width="4" stroke-dasharray="8 5" fill="none"/>';
+          out += '<path d="M10,58 L270,58" stroke="var(--blue)" stroke-width="2" stroke-dasharray="8 5" fill="none"/>';
+          [40, 108, 174, 240].forEach(cx=>{
+            out += '<circle cx="' + cx + '" cy="58" r="5" fill="var(--bg)" stroke="var(--blue)" stroke-width="2.2"/>';
+          });
+          out += svgRect(82, 40, 116, 14, 'var(--bg)', 'var(--blue)', 3);
+          out += svgTxt(140, 50, 'Ph 3A / 3B Metro', 'var(--blue)', 8.5);
+          out += svgTxt(140, 113, 'Land bank + Final Plots gain urban value', 'var(--gold)', 8.8);
+        }
+        return out;
+      }
+
+      function renderEastSvg(step){
+        let out = '';
+        if(step === 1 || step === 2){
+          // Dense built-out factory & worker blocks
+          const blocks = [
+            [14,14,52,26],[70,14,34,26],[108,14,60,26],[172,14,42,26],[218,14,48,26],
+            [14,44,32,24],[50,44,54,24],[108,44,36,24],[148,44,58,24],[210,44,56,24],
+            [14,72,64,22],[82,72,44,22],[130,72,46,22],[180,72,86,22]
+          ];
+          blocks.forEach((b, i)=>{
+            const isInd = i < 12;
+            out += '<rect x="' + b[0] + '" y="' + b[1] + '" width="' + b[2] + '" height="' + b[3] + '" rx="2" fill="' + (isInd ? 'var(--red)' : 'var(--panel2)') + '" fill-opacity="' + (isInd ? '0.68' : '0.9') + '" stroke="var(--bg)" stroke-width="1.2"/>';
+          });
+          if(step === 1){
+            out += svgTxt(140, 113, '90.4% of AMC industry · 28.95 km² built-out', 'var(--red)', 8.8);
+          } else {
+            out += svgRect(32, 36, 216, 36, 'var(--bg)', 'var(--red)', 4);
+            out += svgTxt(140, 52, '0% open farmland to pool', 'var(--red)', 10);
+            out += svgTxt(140, 65, '0% greenfield land-bank windfall', 'var(--mut)', 8.5);
+            out += svgTxt(140, 113, 'Locked urban fabric — no TP windfall', 'var(--red)', 8.8);
+          }
+        } else {
+          // 30-ward dot matrix (6x5): 19 muted served, 11 red unserved
+          const sx = 54, sy = 14, sz = 16, gp = 12;
+          for(let i = 0; i < 30; i++){
+            const r = Math.floor(i / 6);
+            const c = i % 6;
+            const x = sx + c * (sz + gp);
+            const y = sy + r * (sz + 4);
+            const unserved = i >= 19;
+            out += '<rect x="' + x + '" y="' + y + '" width="' + sz + '" height="' + (sz - 4) + '" rx="2" fill="' + (unserved ? 'var(--red)' : 'var(--panel2)') + '" stroke="' + (unserved ? 'var(--red)' : 'var(--line)') + '" stroke-width="1"/>';
+          }
+          out += svgTxt(140, 113, '11 / 30 eastern wards lack Metro in 2032', 'var(--red)', 8.8);
+        }
+        return out;
+      }
+
+      function renderTp(){
+        const prevBtn = document.getElementById('tp-prev');
+        const nextBtn = document.getElementById('tp-next');
+        if(prevBtn) prevBtn.disabled = curTp <= 1;
+        if(nextBtn) nextBtn.disabled = curTp >= 3;
+        document.querySelectorAll('[data-tp-step]').forEach(b=>{
+          const on = Number(b.getAttribute('data-tp-step')) === curTp;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        const wb = document.getElementById('tp-west-bar');
+        const eb = document.getElementById('tp-east-bar');
+        const wt = document.getElementById('tp-west-txt');
+        const et = document.getElementById('tp-east-txt');
+        if(wb) wb.innerHTML = renderWestSvg(curTp);
+        if(eb) eb.innerHTML = renderEastSvg(curTp);
+        if(curTp === 1){
+          if(wt) wt.textContent = translate('tp.w1', 'Open agricultural plots outside AMC under AUDA growth rings.');
+          if(et) et.textContent = translate('tp.e1', 'Already built-out factory wards holding 90.4% of AMC industrial land (28.95 of 32.01 km²).');
+        } else if(curTp === 2){
+          if(wt) wt.textContent = translate('tp.w2', 'GTPUDA 1976 lets AUDA deduct up to 40% for roads, civic plots, and a saleable land bank.');
+          if(et) et.textContent = translate('tp.e2', 'No open farmland remains to pool — zero greenfield land-bank windfall.');
+        } else {
+          if(wt) wt.textContent = translate('tp.w3', 'Phase 3A and 3B Metro corridors bend west through AUDA TP land.');
+          if(et) et.textContent = translate('tp.e3', 'In this scenario, the Metro lines miss 11 of 30 eastern wards. The AMTS feed records 31% fewer scheduled stop events in the median eastern ward.');
+        }
+      }
+
+      document.querySelectorAll('[data-tp-step]').forEach(btn=>{
+        btn.addEventListener('click', ()=>{ curTp = Number(btn.getAttribute('data-tp-step')); renderTp(); });
+      });
+      const prevBtn = document.getElementById('tp-prev');
+      const nextBtn = document.getElementById('tp-next');
+      if(prevBtn) prevBtn.addEventListener('click', ()=>{ if(curTp > 1){ curTp--; renderTp(); } });
+      if(nextBtn) nextBtn.addEventListener('click', ()=>{ if(curTp < 3){ curTp++; renderTp(); } });
+      renderTp();
+
+      // DAA 48-ward dot matrix
+      const daaEastEl = document.getElementById('daa-grid-east');
+      const daaWestEl = document.getElementById('daa-grid-west');
+      if(daaEastEl){
+        let h = '';
+        for(let i = 0; i < 30; i++) h += '<span class="wdot' + (i < 16 ? ' daa-e' : '') + '"></span>';
+        daaEastEl.innerHTML = h;
+      }
+      if(daaWestEl){
+        let h = '';
+        for(let i = 0; i < 18; i++) h += '<span class="wdot' + (i < 6 ? ' daa-w' : '') + '"></span>';
+        daaWestEl.innerHTML = h;
+      }
+      const jumpBtn = document.getElementById('jump-daa-map');
+      if(jumpBtn){
+        jumpBtn.addEventListener('click', ()=>{
+          if(window.WHY_TRANSIT_SET_MODE) window.WHY_TRANSIT_SET_MODE('daa');
+          const target = document.getElementById('sabarmati-viz');
+          if(target && target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      }
+
+      // Section 4: Copy-question buttons (clipboard + file:// fallback)
+      function copyText(text, btn){
+        const done = copied=>{
+          btn.textContent = copied ? 'Copied ✓' : 'Copy failed';
+          btn.classList.toggle('is-done', copied);
+          clearTimeout(btn.copyFeedback);
+          btn.copyFeedback = setTimeout(()=>{
+            btn.textContent = 'Copy question';
+            btn.classList.remove('is-done');
+          }, 1800);
+        };
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(text).then(()=>done(true), ()=>done(fallbackCopy(text, btn)));
+        } else {
+          done(fallbackCopy(text, btn));
+        }
+      }
+      function fallbackCopy(text, btn){
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { return document.execCommand('copy'); }
+        catch(e){ return false; }
+        finally { ta.remove(); btn.focus(); }
+      }
+      document.querySelectorAll('[data-copy-q]').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          const q = btn.getAttribute('data-copy-q');
+          const title = translate('s4.' + q + '_t', '');
+          const body = translate('s4.' + q + '_b', '');
+          const payload = (title + '\n\n' + body).trim();
+          copyText(payload, btn);
+        });
+      });
+
+      document.addEventListener('atlas:langchange', ()=>{ renderPwr(); renderTp(); });
+    })();
+
+    window.WHY_TRANSIT_APPLY_LOCALE = applyLocale;
+  </script>
+  <script src="../../assets/masthead.js"></script>
+  <script src="../../assets/theme.js"></script>
+</body>
+</html>
