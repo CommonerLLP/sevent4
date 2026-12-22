@@ -2,7 +2,7 @@
    i18n.js — shared site-wide localization engine for The Unelected City
    ----------------------------------------------------------------------------
    Supports 32 languages (English + 21 Indian official languages +
-   10 working-class, Adivasi & regional languages; RTL for ur, ks, sd).
+   10 additional languages; RTL for ur, ks, sd).
    No build step required — works over HTTP(S) and file://.
 
    Public API (window.ATLAS_I18N):
@@ -588,7 +588,7 @@
 
     var bodyHtml =
       renderGroup('official', 'English & Official Languages (22)') +
-      renderGroup('regional', 'Working-Class, Adivasi & Regional Languages (10)');
+      renderGroup('regional', 'More languages');
 
     modal.innerHTML =
       '<div class="mh-langsheet">' +
@@ -603,7 +603,7 @@
           bodyHtml +
           '<div class="mh-langempty" id="atlas-lang-empty" hidden>No matching languages.</div>' +
         '</div>' +
-        '<div class="mh-langfoot">' + LANGS.length + ' languages (English + 21 Eighth Schedule + 10 working-class, Adivasi &amp; regional languages). Non-English editions are machine-drafted and open for native-speaker review.</div>' +
+        '<div class="mh-langfoot">Non-English editions are machine-drafted and open for native-speaker review.</div>' +
       '</div>';
 
     if (document.body) document.body.appendChild(modal);
