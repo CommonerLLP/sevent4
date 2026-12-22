@@ -2,7 +2,7 @@
    masthead.css — styling for the shared global nav (see masthead.js).
    ----------------------------------------------------------------------------
    Two variants from one nav model:
-     .mh--bar   editorial pages — a sticky top bar (brand · nav · theme)
+     .mh--bar   editorial pages — a sticky top bar (brand · nav · controls)
      .mh--rail  the console — stacked to fit the 300px left rail
    All colour flows through the theme.css tokens; no hard-coded hex.
    ========================================================================== */
@@ -18,12 +18,65 @@
   font:800 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;
   background:var(--panel);border:1px solid var(--line);border-radius:var(--r);color:var(--mut);min-height:44px}
 .mh-nav a:not(.is-active):hover{border-color:var(--blue);color:var(--blue)}
-.mh-nav a:focus-visible,.mh-brand:focus-visible,.mh-theme:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.mh-nav a:focus-visible,.mh-brand:focus-visible,.mh-theme:focus-visible,.mh-langbtn:focus-visible,.mh-langclose:focus-visible,.mh-langsearch:focus-visible,.mh-langopt:focus-visible,.mh-langreset:focus-visible,.mh-langbanner a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .mh-nav a.is-active{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.mh-controls{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+.mh-langbtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;max-width:170px;
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--r);color:var(--ink);
+  font:700 12px/1.2 var(--sans);padding:0 11px;cursor:pointer;white-space:nowrap}
+.mh-langbtn:hover{border-color:var(--blue);color:var(--blue)}
+.mh-langbtn svg{width:15px;height:15px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:2}
+.mh-langbtn .mh-chev{width:13px;height:13px;opacity:.72}
+.mh-langcur{overflow:hidden;text-overflow:ellipsis;max-width:96px}
 .mh-theme{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:0 0 auto;
   background:var(--panel);border:1px solid var(--line);border-radius:var(--r);color:var(--mut);cursor:pointer;padding:0}
 .mh-theme:hover{border-color:var(--blue);color:var(--blue)}
 .mh-theme svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:2.2}
+
+/* ---- one-line status / English-only fallback banner ---- */
+.mh-langbanner{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;
+  padding:8px 18px;border-bottom:1px solid var(--line);background:var(--panel2);
+  color:var(--mut);font:600 11px/1.45 var(--mono);text-align:center}
+.mh-langbanner a{color:var(--blue);text-decoration:underline;text-underline-offset:2px}
+.mh-langbanner a:hover{color:var(--gold)}
+.mh-langreset{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);color:var(--ink);
+  font:800 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;min-height:30px;padding:6px 10px;cursor:pointer}
+.mh-langreset:hover{border-color:var(--blue);color:var(--blue)}
+
+/* ---- searchable 22-language modal sheet ---- */
+.mh-langmodal{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;
+  padding:16px;background:color-mix(in srgb, var(--bg) 78%, transparent)}
+.mh-langmodal[hidden]{display:none}
+.mh-langsheet{width:100%;max-width:680px;max-height:min(84vh,720px);display:flex;flex-direction:column;
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;color:var(--ink)}
+.mh-langhead{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 14px 12px 16px;border-bottom:1px solid var(--line);background:var(--panel2)}
+.mh-langtitle{font:800 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
+.mh-langclose{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:0 0 auto;
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--r);color:var(--ink);
+  font:400 22px/1 var(--sans);cursor:pointer;padding:0}
+.mh-langclose:hover{border-color:var(--blue);color:var(--blue)}
+.mh-langsearchwrap{padding:12px 14px;border-bottom:1px solid var(--hair);background:var(--panel)}
+.mh-langsearch{width:100%;min-height:44px;padding:10px 12px;background:var(--bg);color:var(--ink);
+  border:1px solid var(--line);border-radius:var(--r);font:500 14px/1.3 var(--sans)}
+.mh-langsearch::placeholder{color:var(--mut)}
+.mh-langgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px;
+  padding:14px;overflow-y:auto;background:var(--bg)}
+.mh-langopt{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;
+  min-height:58px;padding:10px 12px;text-align:left;background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--r);color:var(--ink);cursor:pointer}
+.mh-langopt:hover{border-color:var(--blue)}
+.mh-langopt.is-active{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.mh-langopt .au{font:700 15px/1.35 var(--sans);color:inherit}
+.mh-langopt .en{font:700 10px/1.2 var(--mono);letter-spacing:.04em;color:var(--mut);text-transform:uppercase}
+.mh-langopt.is-active .en{color:var(--bg);opacity:.82}
+.mh-langopt[hidden]{display:none}
+.mh-langempty{grid-column:1 / -1;padding:24px 12px;text-align:center;color:var(--mut);font:600 13px/1.5 var(--sans)}
+.mh-langgroup{grid-column:1 / -1;padding:8px 2px 2px;border-bottom:1px solid var(--hair);
+  color:var(--mut);font:800 9px/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.mh-langgroup[hidden]{display:none}
+.mh-langfoot{padding:10px 16px;border-top:1px solid var(--line);background:var(--panel2);
+  color:var(--mut);font:600 11px/1.45 var(--mono)}
 
 /* ---- bar: sticky top chrome for editorial pages ---- */
 .mh--bar{display:flex;align-items:center;justify-content:space-between;gap:14px;
@@ -37,6 +90,8 @@
   .mh--bar{flex-wrap:wrap}
   .mh--bar .mh-word span{font-size:15px}
   .mh--bar .mh-nav{order:3;width:100%;justify-content:flex-start}
+  .mh--bar .mh-langbtn{max-width:142px;padding:0 9px}
+  .mh--bar .mh-langcur{max-width:74px}
 }
 
 /* ---- rail: stacked block inside the console's 300px rail ---- */
@@ -47,5 +102,22 @@
 .mh--rail .mh-word span{font-size:17px}
 .mh--rail .mh-nav{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .mh--rail .mh-nav a{padding:9px 10px;text-align:center}
+.mh--rail .mh-langbtn{width:100%;max-width:none;margin-top:8px;justify-content:space-between}
+.mh--rail .mh-langcur{max-width:none;flex:1;text-align:left}
+html[dir="rtl"] .mh--rail .mh-langcur{text-align:right}
 /* the console's jurisdiction picker sits directly under the rail masthead */
 .railjur{padding:12px 14px}
+
+/* ---- shared RTL support (ur, ks, sd) ---- */
+html[dir="rtl"] .mh-brand{text-align:right}
+html[dir="rtl"] .mh-langbanner{direction:rtl}
+html[dir="rtl"] .mh-langsheet{direction:ltr;text-align:left}
+html[dir="rtl"] .readnote{border-left:0;padding-left:0;border-right:2px solid var(--gold);padding-right:9px}
+html[dir="rtl"] .pull{border-left:0;padding-left:0;border-right:2px solid var(--blue);padding-right:20px}
+html[dir="rtl"] .chap .tag{right:auto;left:18px}
+html[dir="rtl"] .qcard{border-left:1px solid var(--line);border-right:3px solid var(--gold)}
+html[dir="rtl"] .qcard:hover,html[dir="rtl"] .qcard:focus-visible{border-left-color:var(--blue);border-right-color:var(--blue)}
+html[dir="rtl"] .city.live{border-left:1px solid var(--line);border-right:3px solid var(--gold)}
+html[dir="rtl"] .rrow .v{text-align:left;unicode-bidi:plaintext}
+html[dir="rtl"] .body,html[dir="rtl"] .lede,html[dir="rtl"] .counter-note,html[dir="rtl"] .cite,html[dir="rtl"] .actitem .t,html[dir="rtl"] .chap .find,html[dir="rtl"] .foot{line-height:1.85}
+html[dir="rtl"] h1,html[dir="rtl"] h2.display,html[dir="rtl"] h1.display{line-height:1.35}
