@@ -267,6 +267,16 @@
   html[dir="rtl"] .fsplit{border-left:0;border-right:2px dashed var(--red)}
   html[dir="rtl"] .body,html[dir="rtl"] .lede,html[dir="rtl"] .counter-note,html[dir="rtl"] .cite,html[dir="rtl"] .actitem .t{line-height:1.85}
   html[dir="rtl"] h1.display,html[dir="rtl"] h2.display{line-height:1.35}
+
+  .land-economy{margin:28px 0;scroll-margin-top:86px}
+  .land-economy>.subh{margin:0 0 10px}
+  .land-economy p{margin:0;color:var(--mut);line-height:1.55}
+  .land-economy details{margin-top:8px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
+  .land-economy summary{padding:12px 16px;cursor:pointer;color:var(--ink);font-weight:700}
+  .land-economy summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .land-economy details p{padding:0 16px 12px}
+  .land-economy .land-route{font-weight:700;color:var(--ink)}
+  .land-economy a{color:var(--blue);text-decoration:underline}
 </style>
 </head>
 <body>
@@ -514,6 +524,32 @@
       </div>
 
       <p class="body rise" data-i18n-html="s3.p1_html">Under Gujarat's planning law, a Town Planning scheme can reorganize plots and allocate land for roads, services and sale. Section 40 assigns a share for sale to fund infrastructure. Western Metro extensions are planned through areas where land can be assembled and developed. The simulator illustrates how land pooling can work. The allocation for each parcel depends on its approved scheme.</p>
+      <section class="land-economy rise" id="land-economy" aria-labelledby="land-economy-title">
+        <h3 class="subh" id="land-economy-title" data-i18n="land.title">Who makes money when the city gets faster?</h3>
+        <p data-i18n="land.intro">A concert can fill trains for a weekend. A Games deadline can shape permanent routes. Rail plans and building rights can change what buyers expect land to earn.</p>
+
+        <details open>
+          <summary data-i18n="land.events">From a night at Motera to a deadline at Godhavi</summary>
+          <p data-i18n-html="land.motera_html">For the Coldplay concerts at Motera in January 2025, Gujarat Metro ran extra trains until half past midnight. The concerts show how quickly public transport can expand for a major event. <a href="https://www.gujaratmetrorail.com/ahmedabad/wp-content/uploads/2025/SOCIALMEDIA/English-Press-Release-270125.pdf">GMRC service record</a></p>
+          <p data-i18n-html="land.games_html">Ahmedabad will host the 2030 Commonwealth Games. GMRC links its proposed western Metro extensions to the planned sports arena near Godhavi and to westward urban growth. It also lists industrial areas among the destinations for its proposed ring line. GMRC also plans to connect its airport extension to high-speed rail and serve the Sardar Vallabhbhai Patel Sports Enclave. <a href="https://www.commonwealthsport.com/news/4408937/commonwealth-sport-confirms-amdavad-india-as-host-of-the-2030-centenary-games">Host decision</a> <a href="https://www.gujaratmetrorail.com/project-overview2/">Metro project plans</a></p>
+          <p data-i18n-html="land.olympics_html">India presented Ahmedabad as its proposed host city for the 2036 Olympics. The bid gives venue plans another deadline to work towards. The IOC has yet to select a host. <a href="https://newsonair.gov.in/india-presents-vision-and-roadmap-for-hosting-2036-olympics-before-ioc-future-host-commission/">India’s presentation</a> <a href="https://www.olympics.com/ioc/news/ioc-sets-out-next-steps-for-selecting-2036-olympic-games-host">IOC selection process</a></p>
+        </details>
+
+        <details>
+          <summary data-i18n="land.rail">What the bullet train changes</summary>
+          <p class="land-route" data-i18n="land.route">Ahmedabad and Sabarmati ↔ Surat ↔ Mumbai BKC</p>
+          <p data-i18n-html="land.stations_html">The high-speed rail project includes station-area development plans for Surat and Sabarmati. At Sabarmati, the interchange links rail, Metro and BRTS. The hub includes retail space and has floors designed for offices and a hotel. GMRC proposes a Metro extension from Saroli to the Surat high-speed station. <a href="https://www.jica.go.jp/english/overseas/india/information/press/2022/press221012.html">JICA station-area project</a> <a href="https://nhsrcl.in/en/project/sabarmatihub">Sabarmati hub</a> <a href="https://www.gujaratmetrorail.com/project-overview2/">Surat Metro proposal</a></p>
+          <p data-i18n="land.commute">Faster rail could put more trips to Mumbai within reach. Regular commuting depends on fares, service frequency and the time to get to and from the stations. Land near a well-connected station could gain value. The size and location of any gains need sales and rent data.</p>
+        </details>
+
+        <details>
+          <summary data-i18n="land.capture">Who can collect the land gains?</summary>
+          <p data-i18n-html="land.money_html">The high-speed rail feasibility study examined station-area townships, railway land sales and developer revenue sharing. Gujarat’s planning law also sets aside land for sale to pay for infrastructure. AUDA publishes plot auctions. These are ways to earn revenue from land around public investment. <a href="https://www.jica.go.jp/Resource/english/our_work/social_environmental/id/asia/south/india/c8h0vm00009v1ylc-att/c8h0vm0000bzv967.pdf#page=46">Rail feasibility study</a> <a href="https://www.indiacode.nic.in/bitstream/123456789/4658/1/tpudact.pdf#page=34">Planning Act, section 40</a> <a href="https://www.auda.org.in/uploads/Tender/95.pdf">AUDA auction notice</a></p>
+          <p data-i18n="land.risk">An owner can sell or lease at a higher price if buyers expect new rail access or permission to build more. A tenant may pay higher rent or lose access to the area. Public receipts depend on which plots or development rights the authority retains and what it charges.</p>
+          <p data-i18n-html="land.check_html"><b>How to check for speculation.</b> Compare registered sale prices per square metre before and after announcements near proposed stations and in similar areas farther away. Check scheme valuations, auction results, leases and public spending. Compare that investment with service for eastern industrial wards. <a href="https://www.auda.org.in/uploads/Assets/news/GTPUD-Rules-1979.pdf#page=42">Town Planning records and valuations</a> <a href="#sabarmati-viz">Compare the wards on the map</a></p>
+        </details>
+      </section>
+
       <p class="body rise" data-i18n-html="s3.p2_html">Sheba Tejani mapped the area covered by Gujarat's <b>Disturbed Areas Act</b> in Ahmedabad. It grew from <b>25.87 km² in 2013 to 39.01 km² in 2018</b>. The largest additions in her study were in Sarkhej and Maktampura, near Juhapura. The ward overlay shows wards with mapped pockets. It does not show the boundary of each notified area.</p>
 
       <div class="daaviz rise" aria-label="Disturbed Areas Act expansion and ward matrix">
