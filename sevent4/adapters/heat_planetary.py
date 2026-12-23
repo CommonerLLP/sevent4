@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import sys
 import time
+from math import ceil
 from typing import Sequence
 
 import numpy as np
@@ -20,9 +21,12 @@ class PlanetaryComputerHeatSource:
         try:
             import planetary_computer
             import pystac_client
+            import rasterio
             import rioxarray  # noqa: F401
             import xarray as xr
             from rasterio.enums import Resampling
+            from rasterio.transform import from_origin
+            from rasterio.vrt import WarpedVRT
             from rasterio.warp import transform_bounds
         except ImportError as exc:  # pragma: no cover - environment guard
             raise SystemExit(
@@ -64,36 +68,40 @@ class PlanetaryComputerHeatSource:
         scene_log = []
         layers = []
         ref_grid = None
+        grid = None
         for item in items:
-            scene_log.append({
-                "id": item.id,
-                "date": str(item.datetime)[:10],
-                "cloud_cover": round(item.properties.get("eo:cloud_cover", -1), 2),
-                "platform": item.properties.get("platform"),
-                "sun_elev": round(item.properties.get("view:sun_elevation", -1), 1),
-            })
             href_st = item.assets["lwir11"].href if "lwir11" in item.assets else item.assets["ST_B10"].href
             href_qa = item.assets["qa_pixel"].href
             try:
-                st = rioxarray.open_rasterio(href_st, masked=False).squeeze()
-                qa = rioxarray.open_rasterio(href_qa, masked=False).squeeze()
+                with rasterio.open(href_st) as thermal, rasterio.open(href_qa) as quality:
+                    if grid is None:
+                        left, bottom, right, top = transform_bounds("EPSG:4326", thermal.crs, *bbox)
+                        xres, yres = thermal.res
+                        grid = {
+                            "crs": thermal.crs,
+                            "transform": from_origin(left, top, xres, yres),
+                            "width": ceil((right - left) / xres),
+                            "height": ceil((top - bottom) / yres),
+                            "src_nodata": 0,
+                            "nodata": 0,
+                        }
+                    with (
+                        WarpedVRT(thermal, **grid, resampling=Resampling.bilinear) as st_vrt,
+                        WarpedVRT(quality, **grid, resampling=Resampling.nearest) as qa_vrt,
+                    ):
+                        st = rioxarray.open_rasterio(st_vrt, masked=False).isel(band=0).load()
+                        qa = qa_vrt.read(1)
             except Exception as exc:  # noqa: BLE001
-                print(f"skip {item.id}: {exc}", file=sys.stderr)
+                print(f"skip {item.id}: {type(exc).__name__}", file=sys.stderr)
                 continue
 
-            left, bottom, right, top = transform_bounds("EPSG:4326", st.rio.crs, *bbox)
-            st = st.rio.clip_box(left, bottom, right, top)
-            qa = qa.rio.clip_box(left, bottom, right, top)
+            good = qa_mask(qa)
+            celsius = celsius_from_landsat_st(st.values, good)
+            valid_pixels = int(np.isfinite(celsius).sum())
+            if not valid_pixels:
+                continue
             if ref_grid is None:
                 ref_grid = st
-            else:
-                qa = qa.rio.reproject_match(ref_grid, resampling=Resampling.nearest)
-                st = st.rio.reproject_match(ref_grid, resampling=Resampling.bilinear)
-
-            good = qa_mask(qa.values)
-            celsius = celsius_from_landsat_st(st.values, good)
-            if celsius.ndim == 3:
-                celsius = celsius[0]
             layers.append(
                 xr.DataArray(
                     celsius,
@@ -101,7 +109,14 @@ class PlanetaryComputerHeatSource:
                     coords={d: ref_grid.coords[d] for d in ref_grid.dims[-2:]},
                 )
             )
-            print(f"ok {item.id}: valid_px={np.isfinite(celsius).sum()}", file=sys.stderr)
+            scene_log.append({
+                "id": item.id,
+                "date": str(item.datetime)[:10],
+                "cloud_cover": round(item.properties.get("eo:cloud_cover", -1), 2),
+                "platform": item.properties.get("platform"),
+                "sun_elev": round(item.properties.get("view:sun_elevation", -1), 1),
+            })
+            print(f"ok {item.id}: valid_px={valid_pixels}", file=sys.stderr)
 
         if not layers or ref_grid is None:
             raise SystemExit("No usable scenes after cloud masking.")

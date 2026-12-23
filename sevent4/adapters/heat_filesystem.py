@@ -7,6 +7,7 @@ from typing import Any, Iterator, Mapping
 
 import numpy as np
 
+from sevent4.application.city_build import bbox_of
 from sevent4.application.heat import HeatArtifacts
 
 
@@ -144,12 +145,16 @@ def remove_ward_heat_summary(layers_dir: str | Path) -> bool:
 
 
 def load_city_bbox(root: str | Path, city: str, layers_dir: str | Path | None = None) -> list[float]:
-    # Prefer the committed heat bounds, so a refresh can source the bbox from a
-    # public-only checkout (no gitignored city.yaml); fall back to city.yaml.
     if layers_dir is not None:
-        bounds = Path(layers_dir) / "heat30m_bounds.json"
-        if bounds.exists():
-            return list(json.loads(bounds.read_text(encoding="utf-8"))["bbox"])
+        wards = FileWardHeatRepository(root, city, layers_dir).load_wards()
+        features = [
+            feature for feature in wards["features"]
+            if (feature.get("geometry") or {}).get("coordinates")
+        ]
+        if not features:
+            raise ValueError(f"{city}: no ward geometry for the heat bounds")
+        return bbox_of(features)
+
     import yaml
 
     config = yaml.safe_load(

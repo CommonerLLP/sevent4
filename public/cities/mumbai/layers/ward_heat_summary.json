@@ -1,26 +1,26 @@
 {
   "top": [
     {
+      "ward": "Ward L",
+      "lst": 47.7
+    },
+    {
+      "ward": "Ward M - East",
+      "lst": 47.4
+    },
+    {
       "ward": "Ward P - North",
-      "lst": 47.2
+      "lst": 47.3
     },
     {
-      "ward": "Ward R - South",
-      "lst": 45.7
+      "ward": "Ward H - East",
+      "lst": 47.1
     },
     {
-      "ward": "Ward R - North",
-      "lst": 44.9
-    },
-    {
-      "ward": "Ward T",
-      "lst": 44.5
-    },
-    {
-      "ward": "Ward P - South",
-      "lst": 43.8
+      "ward": "Ward G - North",
+      "lst": 46.8
     }
   ],
-  "n": 6,
+  "n": 24,
   "window": "2024-07-01/2026-10-01"
 }
