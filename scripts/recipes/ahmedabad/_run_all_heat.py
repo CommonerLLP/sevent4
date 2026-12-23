@@ -43,10 +43,10 @@ def _layers_dir(city: str) -> Path:
 
 def run_city(city: str) -> dict:
     layers_dir = _layers_dir(city)
-    bbox = load_city_bbox(REPO, city, layers_dir=layers_dir)
-    print(f"\n===== {city}  bbox={bbox}  window={HEAT_WINDOW}  tree={HEAT_LAYERS_ROOT} =====", flush=True)
 
     try:
+        bbox = load_city_bbox(REPO, city, layers_dir=layers_dir)
+        print(f"\n===== {city}  bbox={bbox}  window={HEAT_WINDOW}  tree={HEAT_LAYERS_ROOT} =====", flush=True)
         grid = PlanetaryComputerHeatSource().median_grid(bbox, HEAT_WINDOW, 30.0)
         raster = build_city_heat(city, grid)
         FileHeatArtifactWriter(REPO, city, layers_dir=layers_dir).write_raster_artifacts(raster)

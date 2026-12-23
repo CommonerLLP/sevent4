@@ -1,9 +1,17 @@
 import ast
+import json
+import tempfile
 import unittest
+from datetime import datetime, timezone
+from importlib.util import find_spec
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 import numpy as np
 
+from sevent4.adapters.heat_filesystem import load_city_bbox
+from sevent4.adapters.heat_planetary import PlanetaryComputerHeatSource
 from sevent4.application.heat import (
     HeatGrid,
     aggregate_ward_heat,
@@ -54,6 +62,64 @@ class HeatRecipeArchitectureTest(unittest.TestCase):
             self.assertIn("sevent4.application.heat", imports, f"{name} should use the heat application")
 
 
+class HeatFilesystemTest(unittest.TestCase):
+    def test_heat_bounds_include_wards_outside_the_previous_raster(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            layers = Path(tmp)
+            (layers / "heat30m_bounds.json").write_text('{"bbox": [72, 19, 73, 20]}')
+            wards = {"features": [
+                {"geometry": {"type": "Polygon", "coordinates": [
+                    [[72.2, 19.2], [72.3, 19.2], [72.3, 19.3], [72.2, 19.2]],
+                ]}},
+                {"geometry": {"type": "MultiPolygon", "coordinates": [[
+                    [[72.4, 18.8], [72.5, 18.8], [72.5, 18.9], [72.4, 18.8]],
+                ]]}},
+                {"geometry": None},
+            ]}
+            (layers / "wards.geojson").write_text(json.dumps(wards))
+
+            self.assertEqual(load_city_bbox(layers, "mumbai", layers), [72.2, 18.8, 72.5, 19.3])
+
+
+class LandsatGridTest(unittest.TestCase):
+    def test_scene_grid_keeps_pixels_from_both_tiles(self) -> None:
+        if not all(find_spec(name) for name in ("planetary_computer", "pystac_client", "rasterio", "rioxarray")):
+            self.skipTest("Install the heat extra to run the Landsat grid test.")
+        import pystac_client
+        import rasterio
+        from rasterio.transform import from_origin
+
+        with tempfile.TemporaryDirectory() as tmp:
+            scenes = []
+            for name, north, thermal in [("north", 19.04, 44000), ("south", 19.02, 46000)]:
+                assets = {}
+                for band, value in [("lwir11", thermal), ("qa_pixel", 32)]:
+                    path = Path(tmp) / f"{name}-{band}.tif"
+                    with rasterio.open(
+                        path, "w", driver="GTiff", width=2, height=2, count=1,
+                        dtype="uint16", crs="EPSG:4326",
+                        transform=from_origin(72.0, north, 0.01, 0.01), nodata=0,
+                    ) as dataset:
+                        dataset.write(np.full((2, 2), value, dtype="uint16"), 1)
+                    assets[band] = SimpleNamespace(href=str(path))
+                scenes.append(SimpleNamespace(
+                    id=name, datetime=datetime(2026, 5, 1, tzinfo=timezone.utc),
+                    properties={"platform": "landsat-9"}, assets=assets,
+                ))
+            catalog = SimpleNamespace(search=lambda **_: SimpleNamespace(items=lambda: iter(scenes)))
+            with patch.object(pystac_client.Client, "open", return_value=catalog):
+                grid = PlanetaryComputerHeatSource().median_grid(
+                    [72.0, 19.0, 72.02, 19.04], "2026-04-01/2026-06-30", 30,
+                )
+            self.assertGreaterEqual(grid.bounds[3], 19.04 - 1e-8)
+            self.assertLessEqual(grid.bounds[1], 19.0 + 1e-8)
+            column = np.argmin(np.abs(grid.lon - 72.005))
+            for latitude, raw in [(19.035, 44000), (19.005, 46000)]:
+                row = np.argmin(np.abs(grid.lat - latitude))
+                expected = celsius_from_landsat_st(np.array([raw]), np.array([True]))
+                self.assertAlmostEqual(float(grid.data[row, column]), float(expected[0]), places=3)
+
+
 class HeatDomainTest(unittest.TestCase):
     def test_hottest_wards_dedupes_and_uses_city_specific_name_fields(self) -> None:
         features = [
@@ -78,8 +144,6 @@ class HeatDomainTest(unittest.TestCase):
         self.assertIsNone(hottest_wards([{"properties": {"Name": "Ward ", "mean_lst_c": 50.0}}]))
 
     def test_ward_heat_summary_write_then_remove(self) -> None:
-        import tempfile
-
         from sevent4.adapters.heat_filesystem import remove_ward_heat_summary, write_ward_heat_summary
 
         with tempfile.TemporaryDirectory() as tmp:

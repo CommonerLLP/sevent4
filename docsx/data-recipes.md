@@ -48,7 +48,10 @@ Microsoft Planetary Computer:
 .venv/bin/python scripts/recipes/build_heat_summaries.py
 ```
 
-`_run_all_heat.py` reads two env knobs — `HEAT_WINDOW` (the STAC date window) and
-`HEAT_LAYERS_ROOT` (`data` locally, `public` to refresh the committed tree on a
-CI checkout). The scheduled `Heat refresh` workflow runs both on a rolling window
-quarterly and opens a PR (it never pushes to `main`).
+`HEAT_WINDOW` selects the years to search. The search uses April through June of
+each selected year. Set `HEAT_LAYERS_ROOT` to `public` to refresh committed layers.
+The local default is `data`.
+
+The heat build uses the ward polygons to set the raster bounds. It aligns the
+Landsat scenes to a grid that spans those bounds. The scheduled `Heat refresh`
+workflow runs both recipes quarterly and opens a PR.
